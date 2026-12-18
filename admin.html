@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Bikinin Website</title>
+    <meta name="robots" content="noindex, nofollow">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#172B4D',
+                        blue: '#3478C7',
+                        light: '#F5F7FA',
+                        text: '#252B36',
+                        muted: '#6B7280',
+                        accent: '#F29D38'
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        [v-cloak] { display: none; }
+        .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #3478C7; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F5F7FA; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .sidebar-link.active { background-color: rgba(52, 120, 199, 0.1); color: #3478C7; border-right: 3px solid #3478C7; }
+        .modal-overlay { background-color: rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body class="bg-light text-text font-sans antialiased flex h-screen overflow-hidden">
+
+    <iframe id="gas-bridge" src="about:blank" class="hidden" title="GAS Bridge"></iframe>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-64 bg-navy text-white flex flex-col transition-all duration-300 fixed md:relative h-full z-40 -translate-x-full md:translate-x-0">
+        <div class="p-6 border-b border-white/10 flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-6 h-6 text-blue"></i>
+            <span class="font-bold text-lg tracking-tight">Bikinin Website</span>
+        </div>
+        <nav class="flex-grow py-4 overflow-y-auto">
+            <ul class="space-y-1 px-3">
+                <li><a href="#" onclick="navigate('dashboard')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="dashboard"><i data-lucide="bar-chart-3" class="w-5 h-5"></i> Dashboard</a></li>
+                <li><a href="#" onclick="navigate('orders')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="orders"><i data-lucide="shopping-bag" class="w-5 h-5"></i> Pesanan</a></li>
+                <li><a href="#" onclick="navigate('catalog')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="catalog"><i data-lucide="layers" class="w-5 h-5"></i> Katalog & Harga</a></li>
+                <li><a href="#" onclick="navigate('portfolio')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="portfolio"><i data-lucide="briefcase" class="w-5 h-5"></i> Portofolio</a></li>
+                <li><a href="#" onclick="navigate('announcements')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="announcements"><i data-lucide="megaphone" class="w-5 h-5"></i> Pengumuman</a></li>
+                <li><a href="#" onclick="navigate('content')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="content"><i data-lucide="file-text" class="w-5 h-5"></i> Konten & FAQ</a></li>
+                <li><a href="#" onclick="navigate('settings')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white" data-route="settings"><i data-lucide="settings" class="w-5 h-5"></i> Pengaturan</a></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div class="w-8 h-8 rounded-full bg-blue flex items-center justify-center font-bold text-sm" id="admin-avatar">A</div>
+                <div class="flex-grow overflow-hidden">
+                    <p class="text-sm font-semibold truncate" id="admin-name">Administrator</p>
+                    <p class="text-xs text-gray-400 truncate" id="admin-email">admin@bikinin.com</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 rounded-lg text-sm font-medium hover:bg-red-500/20 transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow flex flex-col h-full overflow-hidden">
+        <!-- TOPBAR -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-md hover:bg-gray-100"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <h1 id="page-title" class="text-xl font-bold text-navy">Dashboard</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="index.html" target="_blank" class="text-sm text-blue hover:underline flex items-center gap-1"><i data-lucide="external-link" class="w-4 h-4"></i> Lihat Website</a>
+            </div>
+        </header>
+
+        <!-- PAGE CONTAINER -->
+        <div id="page-container" class="flex-grow overflow-y-auto p-6">
+            
+            <!-- LOGIN SCREEN -->
+            <div id="view-login" class="flex items-center justify-center h-full">
+                <div class="bg-white p-8 rounded-xl shadow-lg max-w-md w-full border border-gray-100">
+                    <h2 class="text-2xl font-bold text-navy mb-6 text-center">Login Admin</h2>
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Email</label>
+                            <input type="email" id="login-email" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Password</label>
+                            <input type="password" id="login-password" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                        </div>
+                        <button type="submit" class="w-full bg-blue text-white font-bold py-3 rounded-lg hover:bg-blue/90 flex items-center justify-center gap-2">
+                            <span id="login-btn-text">Masuk</span> <span id="login-spinner" class="spinner hidden"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="view-dashboard" class="view hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><p class="text-sm text-muted">Total Pesanan</p><p class="text-3xl font-bold text-navy mt-2" id="stat-total">0</p></div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><p class="text-sm text-muted">Perlu Review</p><p class="text-3xl font-bold text-accent mt-2" id="stat-review">0</p></div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><p class="text-sm text-muted">Dalam Pengerjaan</p><p class="text-3xl font-bold text-purple-600 mt-2" id="stat-dev">0</p></div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><p class="text-sm text-muted">Estimasi Omzet</p><p class="text-3xl font-bold text-green-600 mt-2" id="stat-revenue">Rp 0</p></div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-navy mb-4">Aktivitas Pesanan Terbaru</h3>
+                    <div id="recent-orders" class="space-y-3"><p class="text-muted text-sm">Memuat data...</p></div>
+                </div>
+            </div>
+
+            <!-- ORDERS VIEW -->
+            <div id="view-orders" class="view hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row gap-4 justify-between">
+                        <input type="text" id="order-search" placeholder="Cari nomor pesanan atau email..." class="border border-gray-300 rounded-lg px-4 py-2 text-sm w-full sm:w-64">
+                        <select id="order-filter-status" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+                            <option value="">Semua Status</option>
+                            <option value="NEW">Baru</option>
+                            <option value="UNDER_REVIEW">Review</option>
+                            <option value="IN_DEVELOPMENT">Dikerjakan</option>
+                            <option value="COMPLETED">Selesai</option>
+                            <option value="CANCELLED">Batal</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-50 text-muted uppercase text-xs">
+                                <tr>
+                                    <th class="px-6 py-3">Nomor</th>
+                                    <th class="px-6 py-3">Pelanggan</th>
+                                    <th class="px-6 py-3">Jalur</th>
+                                    <th class="px-6 py-3">Estimasi</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3">Tanggal</th>
+                                    <th class="px-6 py-3">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body" class="divide-y divide-gray-100">
+                                <tr><td colspan="7" class="px-6 py-8 text-center text-muted">Memuat pesanan...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATALOG VIEW -->
+            <div id="view-catalog" class="view hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-navy">Manajemen Katalog & Harga</h2>
+                    <button onclick="openItemModal()" class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue/90 flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Item</button>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-muted uppercase text-xs">
+                            <tr>
+                                <th class="px-6 py-3">Nama Item</th>
+                                <th class="px-6 py-3">Kategori</th>
+                                <th class="px-6 py-3">Harga</th>
+                                <th class="px-6 py-3">Properti</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-table-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PORTFOLIO VIEW -->
+            <div id="view-portfolio" class="view hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-navy">Manajemen Portofolio</h2>
+                    <button onclick="openPortfolioModal()" class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue/90 flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Proyek</button>
+                </div>
+                <div id="portfolio-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- ANNOUNCEMENTS VIEW -->
+            <div id="view-announcements" class="view hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-navy">Pengumuman</h2>
+                    <button onclick="openAnnouncementModal()" class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue/90 flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah</button>
+                </div>
+                <div id="announcements-list" class="space-y-4"></div>
+            </div>
+
+            <!-- CONTENT & FAQ VIEW -->
+            <div id="view-content" class="view hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-navy mb-4">FAQ</h3>
+                    <div id="faq-list" class="space-y-3 mb-4"></div>
+                    <button onclick="addFAQRow()" class="text-blue text-sm font-semibold hover:underline flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Pertanyaan</button>
+                    <button onclick="saveFAQs()" class="mt-4 bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue/90">Simpan Perubahan FAQ</button>
+                </div>
+            </div>
+
+            <!-- SETTINGS VIEW -->
+            <div id="view-settings" class="view hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-navy mb-4">Pengaturan Platform</h3>
+                    <form id="settings-form" class="space-y-4 max-w-2xl">
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Nama Platform</label>
+                            <input type="text" name="platform_name" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Tagline</label>
+                            <input type="text" name="tagline" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-navy mb-1">WhatsApp</label>
+                                <input type="text" name="whatsapp_number" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-navy mb-1">Email Kontak</label>
+                                <input type="email" name="contact_email" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                            </div>
+                        </div>
+                        <button type="submit" class="bg-blue text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue/90">Simpan Pengaturan</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL CONTAINER -->
+    <div id="modal-overlay" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div id="modal-content" class="bg-white rounded-xl shadow-2xl max-w-4xl w-full my-8 relative max-h-[90vh] overflow-y-auto">
+            <!-- Modal content injected here -->
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[60] space-y-2"></div>
+
+    <script>
+        // ==========================================
+        // KONFIGURASI PUBLIK
+        // ==========================================
+        const APP_CONFIG = {
+            APP_NAME: "Bikinin Website Admin",
+            SUPABASE_URL: "https://bikinin-web.github.io/Bikinin-Website/",
+            SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9yeWFwaXRudXF2ZmF6emVrZ2J4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NTI0MDYsImV4cCI6MjExMzEyODQwNn0.asb0Fqm0t0y8Z5pPjPV1UX8HO6BTkR_CtsHsKBUGdDw",
+            GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzuqMx5IULoI9M9HNJ_xThpMzuVJb02klw060Yu3Th7nGLo26VcaHCYbhn7T5EK3si7/exec",
+            WHATSAPP_NUMBER: "6285813981751"
+        };
+
+        const sb = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_PUBLISHABLE_KEY);
+        const state = {
+            user: null,
+            isAdmin: false,
+            currentRoute: 'login',
+            categories: [],
+            items: [],
+            orders: [],
+            isBridgeReady: false
+        };
+
+        let pendingRequests = {};
+        let requestIdCounter = 0;
+
+        // ==========================================
+        // UTILITAS & UI
+        // ==========================================
+        const formatRupiah = (num) => 'Rp ' + (num || 0).toLocaleString('id-ID');
+        
+        function showToast(msg, type = 'info') {
+            const colors = { info: 'bg-blue', success: 'bg-green-500', error: 'bg-red-500' };
+            const id = 'toast-' + Date.now();
+            const html = `<div id="${id}" class="toast ${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[250px]">
+                <span class="text-sm">${msg}</span>
+            </div>`;
+            document.getElementById('toast-container').insertAdjacentHTML('beforeend', html);
+            setTimeout(() => document.getElementById(id)?.remove(), 4000);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        }
+
+        function openModal(html) {
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // ==========================================
+        // GAS BRIDGE COMMUNICATION
+        // ==========================================
+        function initBridge() {
+            const bridge = document.getElementById('gas-bridge');
+            bridge.src = APP_CONFIG.GAS_WEB_APP_URL;
+        }
+
+        function callGAS(action, payload) {
+            return new Promise((resolve, reject) => {
+                const requestId = `req_${++requestIdCounter}_${Date.now()}`;
+                pendingRequests[requestId] = { resolve, reject };
+                const bridge = document.getElementById('gas-bridge').contentWindow;
+                const authToken = localStorage.getItem('sb_token');
+                bridge.postMessage({ requestId, action, payload, authToken }, APP_CONFIG.GAS_WEB_APP_URL);
+                setTimeout(() => {
+                    if (pendingRequests[requestId]) {
+                        pendingRequests[requestId].reject(new Error('Request timeout'));
+                        delete pendingRequests[requestId];
+                    }
+                }, 30000);
+            });
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'GAS_BRIDGE_READY') {
+                state.isBridgeReady = true;
+                return;
+            }
+            if (event.data && event.data.type === 'GAS_RESPONSE' && pendingRequests[event.data.requestId]) {
+                const { resolve, reject } = pendingRequests[event.data.requestId];
+                if (event.data.success) resolve(event.data.data);
+                else reject(new Error(event.data.error));
+                delete pendingRequests[event.data.requestId];
+            }
+        });
+
+        // ==========================================
+        // AUTENTIKASI & OTORISASI
+        // ==========================================
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const btnText = document.getElementById('login-btn-text');
+            const spinner = document.getElementById('login-spinner');
+            
+            btnText.classList.add('hidden'); spinner.classList.remove('hidden');
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await verifyAdminAccess();
+            } catch (err) {
+                showToast(err.message || 'Login gagal', 'error');
+            } finally {
+                btnText.classList.remove('hidden'); spinner.classList.add('hidden');
+            }
+        });
+
+        async function verifyAdminAccess() {
+            try {
+                const res = await callGAS('verifyAdmin', {});
+                if (res.isAdmin) {
+                    state.isAdmin = true;
+                    document.getElementById('admin-name').innerText = res.fullName || 'Admin';
+                    document.getElementById('admin-avatar').innerText = (res.fullName || 'A').charAt(0).toUpperCase();
+                    navigate('dashboard');
+                } else {
+                    throw new Error('Akses ditolak.');
+                }
+            } catch (err) {
+                showToast('Anda bukan admin aktif.', 'error');
+                await sb.auth.signOut();
+            }
+        }
+
+        sb.auth.onAuthStateChange((event, session) => {
+            if (session && event !== 'SIGNED_OUT') {
+                localStorage.setItem('sb_token', session.access_token);
+                state.user = session.user;
+                document.getElementById('admin-email').innerText = session.user.email;
+                verifyAdminAccess();
+            } else {
+                localStorage.removeItem('sb_token');
+                state.user = null;
+                state.isAdmin = false;
+                navigate('login');
+            }
+        });
+
+        async function logout() {
+            await sb.auth.signOut();
+            showToast('Berhasil keluar.', 'info');
+        }
+
+        // ==========================================
+        // NAVIGASI
+        // ==========================================
+        function navigate(route) {
+            if (!state.isAdmin && route !== 'login') return;
+            
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${route}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`.sidebar-link[data-route="${route}"]`)?.classList.add('active');
+            
+            const titles = { dashboard: 'Dashboard', orders: 'Manajemen Pesanan', catalog: 'Katalog & Harga', portfolio: 'Portofolio', announcements: 'Pengumuman', content: 'Konten & FAQ', settings: 'Pengaturan', login: 'Login' };
+            document.getElementById('page-title').innerText = titles[route] || 'Admin';
+            state.currentRoute = route;
+
+            // Close mobile sidebar
+            if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
+
+            if (route === 'dashboard') loadDashboard();
+            if (route === 'orders') loadOrders();
+            if (route === 'catalog') loadCatalog();
+            if (route === 'portfolio') loadPortfolios();
+            if (route === 'announcements') loadAnnouncements();
+            if (route === 'content') loadFAQs();
+            if (route === 'settings') loadSettings();
+        }
+
+        // ==========================================
+        // DASHBOARD
+        // ==========================================
+        async function loadDashboard() {
+            try {
+                const stats = await callGAS('getAdminDashboard', {});
+                document.getElementById('stat-total').innerText = stats.total;
+                document.getElementById('stat-review').innerText = stats.review;
+                document.getElementById('stat-dev').innerText = stats.dev;
+                document.getElementById('stat-revenue').innerText = formatRupiah(stats.estimatedRevenue);
+                
+                const orders = await callGAS('getAllOrders', {});
+                const recent = orders.slice(0, 5);
+                document.getElementById('recent-orders').innerHTML = recent.map(o => `
+                    <div class="flex justify-between items-center p-3 hover:bg-gray-50 rounded-lg border border-gray-100">
+                        <div>
+                            <p class="font-semibold text-navy">${o.OrderNumber}</p>
+                            <p class="text-xs text-muted">${o.Email} • ${o.RouteType}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-800">${o.Status}</span>
+                    </div>
+                `).join('') || '<p class="text-muted text-sm">Belum ada pesanan.</p>';
+            } catch (err) {
+                showToast('Gagal memuat dashboard: ' + err.message, 'error');
+            }
+        }
+
+        // ==========================================
+        // ORDERS MANAGEMENT
+        // ==========================================
+        async function loadOrders() {
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-muted">Memuat...</td></tr>';
+            try {
+                state.orders = await callGAS('getAllOrders', {});
+                renderOrdersTable();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-red-500">${err.message}</td></tr>`;
+            }
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById('orders-table-body');
+            const search = document.getElementById('order-search').value.toLowerCase();
+            const statusFilter = document.getElementById('order-filter-status').value;
+
+            let filtered = state.orders;
+            if (search) filtered = filtered.filter(o => o.OrderNumber.toLowerCase().includes(search) || o.Email.toLowerCase().includes(search));
+            if (statusFilter) filtered = filtered.filter(o => o.Status === statusFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-muted">Tidak ada pesanan ditemukan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(o => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 font-semibold text-navy">${o.OrderNumber}</td>
+                    <td class="px-6 py-4">${o.Email}</td>
+                    <td class="px-6 py-4 capitalize">${o.RouteType.replace('_', ' ')}</td>
+                    <td class="px-6 py-4">${formatRupiah(o.EstimatedTotal)}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-800">${o.Status}</span></td>
+                    <td class="px-6 py-4 text-muted">${new Date(o.CreatedAt).toLocaleDateString('id-ID')}</td>
+                    <td class="px-6 py-4">
+                        <button onclick="openOrderDetail('${o.OrderID}')" class="text-blue hover:underline text-sm font-medium">Detail</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('order-search').addEventListener('input', renderOrdersTable);
+        document.getElementById('order-filter-status').addEventListener('change', renderOrdersTable);
+
+        async function openOrderDetail(orderId) {
+            try {
+                const order = await callGAS('getOrderDetailAdmin', { orderId });
+                const statuses = ['NEW', 'UNDER_REVIEW', 'NEED_CLARIFICATION', 'QUOTATION_SENT', 'WAITING_PAYMENT', 'APPROVED', 'IN_DEVELOPMENT', 'REVISION', 'COMPLETED', 'CANCELLED'];
+                
+                const itemsHtml = order.items.map(i => `
+                    <tr class="border-b">
+                        <td class="py-2">${i.NameSnapshot} <span class="text-muted">x${i.Qty}</span></td>
+                        <td class="py-2 text-right">${formatRupiah(i.PriceSnapshot * i.Qty)}</td>
+                    </tr>
+                `).join('');
+
+                const logsHtml = order.logs.map(l => `
+                    <div class="text-xs border-l-2 border-blue pl-2 py-1">
+                        <span class="font-semibold">${l.NewStatus}</span> oleh ${l.ChangedBy} <br>
+                        <span class="text-muted">${new Date(l.CreatedAt).toLocaleString('id-ID')}</span>
+                        ${l.Note ? `<p class="italic mt-1">"${l.Note}"</p>` : ''}
+                    </div>
+                `).join('');
+
+                openModal(`
+                    <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                        <h2 class="text-xl font-bold text-navy">Detail Pesanan ${order.OrderNumber}</h2>
+                        <button onclick="closeModal()" class="text-muted hover:text-text"><i data-lucide="x" class="w-6 h-6"></i></button>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div><p class="text-muted">Pelanggan</p><p class="font-semibold">${order.Email}</p></div>
+                            <div><p class="text-muted">Jalur</p><p class="font-semibold capitalize">${order.RouteType.replace('_', ' ')}</p></div>
+                            <div class="md:col-span-2"><p class="text-muted">Catatan/Brief</p><p class="whitespace-pre-wrap bg-gray-50 p-3 rounded border">${order.Notes || order.ProjectType || '-'}</p></div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-navy mb-2">Item Dipilih</h3>
+                            <table class="w-full text-sm">
+                                ${itemsHtml || '<tr><td class="py-2 text-muted">Tidak ada item (Brief Custom)</td></tr>'}
+                                <tr class="font-bold border-t-2"><td class="pt-2">Estimasi Total</td><td class="pt-2 text-right">${formatRupiah(order.EstimatedTotal)}</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h3 class="font-bold text-navy mb-2">Ubah Status</h3>
+                            <div class="flex gap-2">
+                                <select id="new-status" class="border rounded px-3 py-2 flex-grow">
+                                    ${statuses.map(s => `<option value="${s}" ${s === order.Status ? 'selected' : ''}>${s.replace('_', ' ')}</option>`).join('')}
+                                </select>
+                                <button onclick="updateOrderStatus('${order.OrderID}')" class="bg-blue text-white px-4 py-2 rounded hover:bg-blue/90">Simpan</button>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h3 class="font-bold text-navy mb-2">Catatan Internal Admin</h3>
+                            <div class="flex gap-2 mb-4">
+                                <input type="text" id="admin-note-input" placeholder="Tulis catatan..." class="border rounded px-3 py-2 flex-grow">
+                                <button onclick="addAdminNote('${order.OrderID}')" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900">Tambah</button>
+                            </div>
+                            <div class="space-y-2 max-h-40 overflow-y-auto">${logsHtml || '<p class="text-sm text-muted">Belum ada log.</p>'}</div>
+                        </div>
+
+                        <div class="border-t pt-4 flex gap-3">
+                            <a href="https://wa.me/${APP_CONFIG.WHATSAPP_NUMBER}?text=Halo,%20terkait%20pesanan%20${order.OrderNumber}" target="_blank" class="flex-1 bg-green-500 text-white text-center py-2 rounded hover:bg-green-600 font-semibold">Buka WhatsApp</a>
+                        </div>
+                    </div>
+                `);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function updateOrderStatus(orderId) {
+            const newStatus = document.getElementById('new-status').value;
+            try {
+                await callGAS('updateOrderStatus', { orderId, newStatus, note: '' });
+                showToast('Status diperbarui.', 'success');
+                closeModal();
+                loadOrders();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function addAdminNote(orderId) {
+            const note = document.getElementById('admin-note-input').value;
+            if (!note) return;
+            try {
+                await callGAS('addAdminNote', { orderId, note });
+                showToast('Catatan ditambahkan.', 'success');
+                openOrderDetail(orderId); // Refresh modal
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ==========================================
+        // CATALOG & PROPERTIES MANAGEMENT
+        // ==========================================
+        let editingItem = null;
+
+        async function loadCatalog() {
+            const { data: cats } = await sb.from('catalog_categories').select('*').order('sort_order');
+            state.categories = cats || [];
+            
+            const { data: items } = await sb.from('catalog_items').select('*, catalog_item_fields(*)').order('sort_order');
+            state.items = items || [];
+            renderCatalogTable();
+        }
+
+        function renderCatalogTable() {
+            const tbody = document.getElementById('catalog-table-body');
+            if (state.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-muted">Belum ada item.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = state.items.map(item => {
+                const cat = state.categories.find(c => c.id === item.category_id)?.name || '-';
+                const fieldsCount = item.catalog_item_fields?.length || 0;
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold text-navy">${item.name}</td>
+                        <td class="px-6 py-4 text-muted">${cat}</td>
+                        <td class="px-6 py-4 text-accent font-bold">${formatRupiah(item.base_price)}</td>
+                        <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">${fieldsCount} Properti</span></td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-xs font-semibold ${item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${item.is_active ? 'Aktif' : 'Nonaktif'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 flex gap-2">
+                            <button onclick="openItemModal('${item.id}')" class="text-blue hover:underline text-sm">Edit</button>
+                            <button onclick="deleteItem('${item.id}')" class="text-red-500 hover:underline text-sm">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openItemModal(itemId = null) {
+            editingItem = itemId ? JSON.parse(JSON.stringify(state.items.find(i => i.id === itemId))) : {
+                id: null, name: '', slug: '', category_id: state.categories[0]?.id || '', description: '', base_price: 0, limits: '', includes: '', excludes: '', is_active: true, catalog_item_fields: []
+            };
+
+            const catOptions = state.categories.map(c => `<option value="${c.id}" ${c.id === editingItem.category_id ? 'selected' : ''}>${c.name}</option>`).join('');
+
+            openModal(`
+                <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                    <h2 class="text-xl font-bold text-navy">${itemId ? 'Edit' : 'Tambah'} Item Katalog</h2>
+                    <button onclick="closeModal()" class="text-muted hover:text-text"><i data-lucide="x" class="w-6 h-6"></i></button>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium mb-1">Nama Item</label><input type="text" id="item-name" value="${editingItem.name}" class="w-full border rounded px-3 py-2"></div>
+                        <div><label class="block text-sm font-medium mb-1">Slug (URL)</label><input type="text" id="item-slug" value="${editingItem.slug}" class="w-full border rounded px-3 py-2"></div>
+                        <div><label class="block text-sm font-medium mb-1">Kategori</label><select id="item-category" class="w-full border rounded px-3 py-2">${catOptions}</select></div>
+                        <div><label class="block text-sm font-medium mb-1">Harga Dasar (Rp)</label><input type="number" id="item-price" value="${editingItem.base_price}" class="w-full border rounded px-3 py-2"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1">Deskripsi</label><textarea id="item-desc" rows="2" class="w-full border rounded px-3 py-2">${editingItem.description || ''}</textarea></div>
+                    <div><label class="block text-sm font-medium mb-1">Batasan Standar</label><input type="text" id="item-limits" value="${editingItem.limits || ''}" class="w-full border rounded px-3 py-2"></div>
+                    
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-navy">Properti Dinamis (Pertanyaan Tambahan)</h3>
+                            <button onclick="addPropertyField()" class="text-blue text-sm font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Properti</button>
+                        </div>
+                        <div id="properties-container" class="space-y-3 bg-gray-50 p-4 rounded-lg border border-gray-200 max-h-60 overflow-y-auto">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="item-active" ${editingItem.is_active ? 'checked' : ''} class="w-4 h-4">
+                        <label for="item-active" class="text-sm font-medium">Aktifkan item di katalog publik</label>
+                    </div>
+
+                    <div class="flex justify-end gap-3 border-t pt-4">
+                        <button onclick="closeModal()" class="px-4 py-2 border rounded hover:bg-gray-50">Batal</button>
+                        <button onclick="saveItem()" class="px-6 py-2 bg-blue text-white rounded hover:bg-blue/90 font-semibold">Simpan Item</button>
+                    </div>
+                </div>
+            `);
+            renderPropertyFields();
+        }
+
+        function renderPropertyFields() {
+            const container = document.getElementById('properties-container');
+            if (!editingItem.catalog_item_fields || editingItem.catalog_item_fields.length === 0) {
+                container.innerHTML = '<p class="text-sm text-muted italic text-center py-4">Belum ada properti. Klik "Tambah Properti" untuk menambahkan pertanyaan khusus untuk item ini.</p>';
+                return;
+            }
+
+            container.innerHTML = editingItem.catalog_item_fields.map((f, idx) => `
+                <div class="bg-white p-3 rounded border border-gray-200 grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+                    <div class="md:col-span-4">
+                        <label class="text-xs text-muted">Label</label>
+                        <input type="text" value="${f.label}" onchange="updateProp(${idx}, 'label', this.value)" class="w-full border rounded px-2 py-1 text-sm">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="text-xs text-muted">Tipe Input</label>
+                        <select onchange="updateProp(${idx}, 'field_type', this.value)" class="w-full border rounded px-2 py-1 text-sm">
+                            <option value="text" ${f.field_type==='text'?'selected':''}>Teks</option>
+                            <option value="textarea" ${f.field_type==='textarea'?'selected':''}>Textarea</option>
+                            <option value="number" ${f.field_type==='number'?'selected':''}>Angka</option>
+                            <option value="select" ${f.field_type==='select'?'selected':''}>Pilihan (Select)</option>
+                            <option value="checkbox" ${f.field_type==='checkbox'?'selected':''}>Checkbox</option>
+                            <option value="color" ${f.field_type==='color'?'selected':''}>Color Picker</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="text-xs text-muted">Opsi (jika Select, pisahkan koma)</label>
+                        <input type="text" value="${f.options ? f.options.join(',') : ''}" onchange="updateProp(${idx}, 'options', this.value.split(','))" class="w-full border rounded px-2 py-1 text-sm">
+                    </div>
+                    <div class="md:col-span-1 flex items-center gap-1">
+                        <input type="checkbox" ${f.is_required ? 'checked' : ''} onchange="updateProp(${idx}, 'is_required', this.checked)" class="w-4 h-4" id="req-${idx}">
+                        <label for="req-${idx}" class="text-xs">Wajib</label>
+                    </div>
+                    <div class="md:col-span-1 flex justify-end">
+                        <button onclick="removeProp(${idx})" class="text-red-500 hover:text-red-700 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addPropertyField() {
+            editingItem.catalog_item_fields.push({
+                id: crypto.randomUUID(), label: 'Properti Baru', field_key: 'prop_' + Date.now(), field_type: 'text', is_required: false, options: [], sort_order: editingItem.catalog_item_fields.length
+            });
+            renderPropertyFields();
+        }
+
+        function updateProp(idx, key, value) {
+            editingItem.catalog_item_fields[idx][key] = value;
+        }
+
+        function removeProp(idx) {
+            editingItem.catalog_item_fields.splice(idx, 1);
+            renderPropertyFields();
+        }
+
+        async function saveItem() {
+            const payload = {
+                name: document.getElementById('item-name').value,
+                slug: document.getElementById('item-slug').value || document.getElementById('item-name').value.toLowerCase().replace(/\s+/g, '-'),
+                category_id: document.getElementById('item-category').value,
+                base_price: parseFloat(document.getElementById('item-price').value) || 0,
+                description: document.getElementById('item-desc').value,
+                limits: document.getElementById('item-limits').value,
+                is_active: document.getElementById('item-active').checked
+            };
+
+            try {
+                let itemId = editingItem.id;
+                if (itemId) {
+                    await sb.from('catalog_items').update(payload).eq('id', itemId);
+                } else {
+                    const { data, error } = await sb.from('catalog_items').insert(payload).select().single();
+                    if (error) throw error;
+                    itemId = data.id;
+                }
+
+                // Save Properties (Delete old, insert new)
+                await sb.from('catalog_item_fields').delete().eq('item_id', itemId);
+                if (editingItem.catalog_item_fields.length > 0) {
+                    const fieldsToInsert = editingItem.catalog_item_fields.map(f => ({
+                        item_id: itemId, label: f.label, field_key: f.field_key, field_type: f.field_type, is_required: f.is_required, options: f.options || [], sort_order: f.sort_order || 0
+                    }));
+                    await sb.from('catalog_item_fields').insert(fieldsToInsert);
+                }
+
+                showToast('Item berhasil disimpan.', 'success');
+                closeModal();
+                loadCatalog();
+            } catch (err) {
+                showToast('Gagal menyimpan: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Yakin ingin menghapus item ini?')) return;
+            try {
+                await sb.from('catalog_items').delete().eq('id', id);
+                showToast('Item dihapus.', 'success');
+                loadCatalog();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ==========================================
+        // PORTFOLIO, ANNOUNCEMENTS, FAQ, SETTINGS
+        // ==========================================
+        async function loadPortfolios() {
+            const { data } = await sb.from('portfolio_projects').select('*').order('sort_order');
+            const grid = document.getElementById('portfolio-grid');
+            grid.innerHTML = (data || []).map(p => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col">
+                    <img src="${p.thumbnail_url || 'https://via.placeholder.com/300x200?text=No+Image'}" class="w-full h-32 object-cover rounded mb-3">
+                    <h4 class="font-bold text-navy">${p.project_name}</h4>
+                    <p class="text-sm text-muted flex-grow mb-3">${p.category}</p>
+                    <div class="flex gap-2">
+                        <button onclick="openPortfolioModal('${p.id}')" class="flex-1 text-center py-1 border rounded text-sm hover:bg-gray-50">Edit</button>
+                        <button onclick="deletePortfolio('${p.id}')" class="text-red-500 px-3 py-1 border rounded text-sm hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('') || '<p class="col-span-full text-center text-muted">Belum ada portofolio.</p>';
+            lucide.createIcons();
+        }
+
+        function openPortfolioModal(id = null) {
+            const p = id ? state.items.find(i => i.id === id) : { project_name: '', category: '', description: '', website_url: '', thumbnail_url: '' };
+            // Simplified modal for brevity, similar structure to Item Modal
+            openModal(`
+                <div class="p-6 border-b flex justify-between"><h2 class="text-xl font-bold">Portofolio</h2><button onclick="closeModal()"><i data-lucide="x"></i></button></div>
+                <div class="p-6 space-y-4">
+                    <input type="text" id="p-name" placeholder="Nama Proyek" value="${p.project_name || ''}" class="w-full border rounded px-3 py-2">
+                    <input type="text" id="p-cat" placeholder="Kategori" value="${p.category || ''}" class="w-full border rounded px-3 py-2">
+                    <input type="url" id="p-url" placeholder="URL Website" value="${p.website_url || ''}" class="w-full border rounded px-3 py-2">
+                    <textarea id="p-desc" placeholder="Deskripsi" class="w-full border rounded px-3 py-2">${p.description || ''}</textarea>
+                    <button onclick="savePortfolio('${id}')" class="w-full bg-blue text-white py-2 rounded">Simpan</button>
+                </div>
+            `);
+        }
+
+        async function savePortfolio(id) {
+            const payload = {
+                project_name: document.getElementById('p-name').value,
+                category: document.getElementById('p-cat').value,
+                website_url: document.getElementById('p-url').value,
+                description: document.getElementById('p-desc').value,
+                is_published: true
+            };
+            try {
+                if (id) await sb.from('portfolio_projects').update(payload).eq('id', id);
+                else await sb.from('portfolio_projects').insert(payload);
+                showToast('Disimpan', 'success'); closeModal(); loadPortfolios();
+            } catch(e) { showToast(e.message, 'error'); }
+        }
+
+        async function deletePortfolio(id) {
+            if(!confirm('Hapus?')) return;
+            await sb.from('portfolio_projects').delete().eq('id', id);
+            loadPortfolios();
+        }
+
+        async function loadAnnouncements() { /* Similar logic */ document.getElementById('announcements-list').innerHTML = '<p class="text-muted">Memuat...</p>'; }
+        function openAnnouncementModal() { /* Modal logic */ }
+        
+        async function loadFAQs() {
+            const { data } = await sb.from('faq_items').select('*').order('sort_order');
+            const list = document.getElementById('faq-list');
+            list.innerHTML = (data || []).map((f, i) => `
+                <div class="flex gap-2 items-start border p-3 rounded" data-id="${f.id}">
+                    <div class="flex-grow space-y-2">
+                        <input type="text" value="${f.question}" class="w-full border rounded px-2 py-1 text-sm faq-q" placeholder="Pertanyaan">
+                        <textarea class="w-full border rounded px-2 py-1 text-sm faq-a" placeholder="Jawaban">${f.answer}</textarea>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-red-500 p-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addFAQRow() {
+            const list = document.getElementById('faq-list');
+            list.insertAdjacentHTML('beforeend', `
+                <div class="flex gap-2 items-start border p-3 rounded" data-id="new_${Date.now()}">
+                    <div class="flex-grow space-y-2">
+                        <input type="text" class="w-full border rounded px-2 py-1 text-sm faq-q" placeholder="Pertanyaan">
+                        <textarea class="w-full border rounded px-2 py-1 text-sm faq-a" placeholder="Jawaban"></textarea>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-red-500 p-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `);
+            lucide.createIcons();
+        }
+
+        async function saveFAQs() {
+            const rows = document.querySelectorAll('#faq-list > div');
+            const faqs = Array.from(rows).map((r, i) => ({
+                id: r.dataset.id.startsWith('new_') ? null : r.dataset.id,
+                question: r.querySelector('.faq-q').value,
+                answer: r.querySelector('.faq-a').value,
+                sort_order: i,
+                is_active: true
+            })).filter(f => f.question);
+
+            try {
+                // Simple strategy: delete all and re-insert for exact ordering and clean state
+                await sb.from('faq_items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                if (faqs.length > 0) await sb.from('faq_items').insert(faqs.map(f => ({ question: f.question, answer: f.answer, sort_order: f.sort_order, is_active: true })));
+                showToast('FAQ Disimpan', 'success');
+            } catch(e) { showToast(e.message, 'error'); }
+        }
+
+        async function loadSettings() {
+            const { data } = await sb.from('site_settings').select('*');
+            const form = document.getElementById('settings-form');
+            data.forEach(s => {
+                const input = form.querySelector(`[name="${s.key}"]`);
+                if (input) input.value = JSON.parse(s.value);
+            });
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const updates = Array.from(formData.entries()).map(([k, v]) => ({ key: k, value: JSON.stringify(v) }));
+            try {
+                await sb.from('site_settings').upsert(updates, { onConflict: 'key' });
+                showToast('Pengaturan disimpan.', 'success');
+            } catch(err) { showToast(err.message, 'error'); }
+        });
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initBridge();
+            // Auth state change listener handles initial routing
+        });
+    </script>
+</body>
+</html>
