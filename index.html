@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bikinin Website - Bebas Pilih, Bebas Rancang, Kami yang Bikinin</title>
+    <meta name="description" content="Platform pemesanan jasa pembuatan website. Pilih fitur satu per satu atau ceritakan ide Anda. Estimasi transparan, dikerjakan oleh developer profesional.">
+    <link rel="canonical" href="https://username.github.io/repository/">
+    
+    <meta property="og:title" content="Bikinin Website - Bebas Pilih, Bebas Rancang">
+    <meta property="og:description" content="Susun kebutuhan website Anda dengan mudah. Kami yang bikinin.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="google-site-verification" content="ISI_TOKEN_VERIFIKASI">
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#172B4D">
+    <link rel="icon" href="assets/icons/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#172B4D',
+                        blue: '#3478C7',
+                        light: '#F5F7FA',
+                        text: '#252B36',
+                        muted: '#6B7280',
+                        accent: '#F29D38'
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        [v-cloak] { display: none; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #3478C7; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F5F7FA; }
+        ::-webkit-scrollbar-thumb { background: #3478C7; border-radius: 4px; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-light text-text font-sans antialiased flex flex-col min-h-screen">
+
+    <iframe id="gas-bridge" src="about:blank" class="hidden" title="GAS Bridge"></iframe>
+
+    <!-- NAVIGASI -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" onclick="navigate('home')" class="flex-shrink-0 flex items-center gap-2">
+                        <i data-lucide="layout-dashboard" class="text-blue w-8 h-8"></i>
+                        <span class="font-bold text-xl text-navy tracking-tight">Bikinin Website</span>
+                    </a>
+                    <div class="hidden md:ml-10 md:flex md:space-x-8">
+                        <a href="#" onclick="navigate('home')" class="nav-link text-gray-600 hover:text-blue px-3 py-2 text-sm font-medium">Beranda</a>
+                        <a href="#" onclick="navigate('catalog')" class="nav-link text-gray-600 hover:text-blue px-3 py-2 text-sm font-medium">Katalog</a>
+                        <a href="#" onclick="navigate('configurator')" class="nav-link text-gray-600 hover:text-blue px-3 py-2 text-sm font-medium">Rakit Website</a>
+                        <a href="#" onclick="navigate('brief')" class="nav-link text-gray-600 hover:text-blue px-3 py-2 text-sm font-medium">Ceritakan Ide</a>
+                        <a href="#" onclick="navigate('portfolio')" class="nav-link text-gray-600 hover:text-blue px-3 py-2 text-sm font-medium">Portofolio</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="auth-buttons" class="flex items-center gap-3">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-md text-gray-600 hover:text-blue">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" onclick="navigate('home'); toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue">Beranda</a>
+                <a href="#" onclick="navigate('catalog'); toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue">Katalog</a>
+                <a href="#" onclick="navigate('configurator'); toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue">Rakit Website</a>
+                <a href="#" onclick="navigate('brief'); toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue">Ceritakan Ide</a>
+                <a href="#" onclick="navigate('portfolio'); toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue">Portofolio</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        
+        <!-- PAGE: HOME -->
+        <section id="page-home" class="page active">
+            <div class="bg-navy text-white py-20 px-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Mau bikin website seperti apa?</h1>
+                    <p class="text-lg text-gray-300 mb-10 max-w-2xl mx-auto">Bebas Pilih, Bebas Rancang, Kami yang Bikinin. Susun kebutuhan website Anda dengan cara sederhana, atau ceritakan ide Anda kepada kami.</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="navigate('configurator')" class="bg-accent hover:bg-orange-600 text-white font-bold py-4 px-8 rounded-lg shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="layers" class="w-5 h-5"></i> Rakit Website
+                        </button>
+                        <button onclick="navigate('brief')" class="bg-white hover:bg-gray-100 text-navy font-bold py-4 px-8 rounded-lg shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5"></i> Ceritakan Ide
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 py-16">
+                <div class="grid md:grid-cols-2 gap-8 mb-20">
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-blue/10 text-blue rounded-lg flex items-center justify-center mb-4"><i data-lucide="mouse-pointer-click" class="w-6 h-6"></i></div>
+                        <h3 class="text-xl font-bold text-navy mb-2">Metode A: Rakit Sendiri</h3>
+                        <p class="text-muted mb-4">Pilih fitur satu per satu dari katalog komponen. Lihat estimasi biaya secara langsung dan transparan.</p>
+                        <button onclick="navigate('configurator')" class="text-blue font-semibold hover:underline flex items-center gap-1">Mulai Rakit <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-accent/10 text-accent rounded-lg flex items-center justify-center mb-4"><i data-lucide="lightbulb" class="w-6 h-6"></i></div>
+                        <h3 class="text-xl font-bold text-navy mb-2">Metode B: Ceritakan Ide</h3>
+                        <p class="text-muted mb-4">Punya kebutuhan unik atau sistem khusus? Ceritakan ide Anda. Admin akan tinjau dan berikan penawaran manual.</p>
+                        <button onclick="navigate('brief')" class="text-accent font-semibold hover:underline flex items-center gap-1">Ceritakan Ide <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <div class="mb-20">
+                    <h2 class="text-3xl font-bold text-center text-navy mb-12">Contoh Komponen Fitur</h2>
+                    <div id="home-features-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 md:p-12 shadow-sm border border-gray-100 mb-20">
+                    <h2 class="text-3xl font-bold text-center text-navy mb-12">Cara Kerja</h2>
+                    <div class="grid md:grid-cols-5 gap-8 text-center">
+                        <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-blue text-white flex items-center justify-center font-bold mb-3">1</div><h4 class="font-bold text-navy">Pilih / Ceritakan</h4><p class="text-sm text-muted mt-1">Susun fitur atau isi brief ide.</p></div>
+                        <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-blue text-white flex items-center justify-center font-bold mb-3">2</div><h4 class="font-bold text-navy">Review Admin</h4><p class="text-sm text-muted mt-1">Kami tinjau scope & estimasi.</p></div>
+                        <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-blue text-white flex items-center justify-center font-bold mb-3">3</div><h4 class="font-bold text-navy">Sepakati</h4><p class="text-sm text-muted mt-1">Setujui penawaran final.</p></div>
+                        <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-blue text-white flex items-center justify-center font-bold mb-3">4</div><h4 class="font-bold text-navy">Dikerjakan</h4><p class="text-sm text-muted mt-1">Developer membangun website.</p></div>
+                        <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-blue text-white flex items-center justify-center font-bold mb-3">5</div><h4 class="font-bold text-navy">Serah Terima</h4><p class="text-sm text-muted mt-1">Website siap digunakan.</p></div>
+                    </div>
+                </div>
+
+                <div class="mb-20">
+                    <h2 class="text-3xl font-bold text-center text-navy mb-12">Portofolio Terbaru</h2>
+                    <div id="home-portfolio-grid" class="grid md:grid-cols-3 gap-8">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-3xl font-bold text-center text-navy mb-12">Pertanyaan Umum (FAQ)</h2>
+                    <div id="home-faq-list" class="max-w-3xl mx-auto space-y-4">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: CATALOG -->
+        <section id="page-catalog" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-12">
+                <h1 class="text-3xl font-bold text-navy mb-8">Katalog Fitur Mikro</h1>
+                <div class="flex flex-col md:flex-row gap-6 mb-8">
+                    <div class="relative flex-grow">
+                        <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-muted"></i>
+                        <input type="text" id="catalog-search" placeholder="Cari fitur..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue focus:border-transparent">
+                    </div>
+                    <select id="catalog-category-filter" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                        <option value="">Semua Kategori</option>
+                    </select>
+                </div>
+                <div id="catalog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: CONFIGURATOR -->
+        <section id="page-configurator" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-12">
+                <h1 class="text-3xl font-bold text-navy mb-2">Rakit Website</h1>
+                <p class="text-muted mb-8">Pilih komponen yang Anda butuhkan. Total estimasi akan dihitung otomatis.</p>
+                
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="lg:w-2/3">
+                        <div id="config-steps-nav" class="flex overflow-x-auto pb-4 mb-6 gap-2 border-b border-gray-200">
+                            <!-- Diisi oleh JS -->
+                        </div>
+                        <div id="config-steps-content" class="space-y-8">
+                            <!-- Diisi oleh JS -->
+                        </div>
+                        <div class="flex justify-between mt-8">
+                            <button id="btn-prev-step" onclick="changeStep(-1)" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 hidden">Kembali</button>
+                            <div class="flex-grow"></div>
+                            <button id="btn-next-step" onclick="changeStep(1)" class="px-6 py-2 bg-blue text-white rounded-lg hover:bg-blue/90">Lanjut</button>
+                            <button id="btn-submit-config" onclick="submitConfigurator()" class="px-6 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 hidden font-bold">Kirim Pesanan</button>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-1/3">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-24">
+                            <h3 class="font-bold text-navy text-lg mb-4 flex items-center gap-2"><i data-lucide="shopping-cart" class="w-5 h-5"></i> Ringkasan Pesanan</h3>
+                            <div id="cart-summary" class="space-y-3 mb-4 max-h-96 overflow-y-auto pr-2">
+                                <p class="text-muted text-sm italic">Belum ada item dipilih.</p>
+                            </div>
+                            <div class="border-t border-gray-200 pt-4">
+                                <div class="flex justify-between text-sm text-muted mb-1"><span>Subtotal Item</span><span id="cart-subtotal">Rp 0</span></div>
+                                <div class="flex justify-between text-sm text-muted mb-1"><span>Biaya Dasar</span><span id="cart-basefee">Rp 0</span></div>
+                                <div class="flex justify-between font-bold text-navy text-xl mt-2"><span>Estimasi Total</span><span id="cart-total">Rp 0</span></div>
+                                <p class="text-xs text-muted mt-2 italic">* Estimasi sementara — dikonfirmasi admin.</p>
+                            </div>
+                            <div class="mt-6 space-y-3">
+                                <button onclick="saveDraft()" class="w-full py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">Simpan Draft</button>
+                                <a id="wa-consult-link" href="#" target="_blank" class="w-full py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 flex items-center justify-center gap-2">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Konsultasi WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: BRIEF -->
+        <section id="page-brief" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-12">
+                <h1 class="text-3xl font-bold text-navy mb-2">Ceritakan Ide Anda</h1>
+                <p class="text-muted mb-8">Jalur ini untuk kebutuhan unik atau sistem khusus. Harga tidak ditampilkan otomatis, admin akan memberikan penawaran setelah meninjau brief Anda.</p>
+                
+                <form id="brief-form" class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-navy mb-1">Nama Proyek / Usaha <span class="text-red-500">*</span></label>
+                        <input type="text" name="project_name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy mb-1">Tujuan Website <span class="text-red-500">*</span></label>
+                        <input type="text" name="goal" required placeholder="Contoh: Profil lembaga, penjualan, pendaftaran" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy mb-1">Ceritakan Ide & Kebutuhan <span class="text-red-500">*</span></label>
+                        <textarea name="description" required rows="5" placeholder="Apa yang ingin bisa dilakukan pengunjung dan pengelola?" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue"></textarea>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Estimasi Anggaran</label>
+                            <select name="budget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                                <option value="< 5 Juta">< Rp 5.000.000</option>
+                                <option value="5 - 15 Juta">Rp 5.000.000 - Rp 15.000.000</option>
+                                <option value="15 - 50 Juta">Rp 15.000.000 - Rp 50.000.000</option>
+                                <option value="> 50 Juta">> Rp 50.000.000</option>
+                                <option value="Belum tahu">Belum tahu / Diskusi dulu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-navy mb-1">Target Waktu</label>
+                            <input type="text" name="timeline" placeholder="Contoh: 2 bulan lagi" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy mb-1">Referensi Website (URL)</label>
+                        <input type="url" name="references" placeholder="https://..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy mb-1">Catatan Tambahan</label>
+                        <textarea name="notes" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue"></textarea>
+                    </div>
+                    
+                    <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                        <button type="submit" class="flex-grow bg-accent text-white font-bold py-3 px-6 rounded-lg hover:bg-accent/90 flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-5 h-5"></i> Kirim Permintaan
+                        </button>
+                        <a id="brief-wa-link" href="#" target="_blank" class="flex-grow bg-green-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-600 flex items-center justify-center gap-2 text-center">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i> Diskusi via WhatsApp
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PAGE: PORTFOLIO -->
+        <section id="page-portfolio" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-12">
+                <h1 class="text-3xl font-bold text-navy mb-8">Portofolio Kami</h1>
+                <div id="portfolio-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: DASHBOARD -->
+        <section id="page-dashboard" class="page">
+            <div class="max-w-5xl mx-auto px-4 py-12">
+                <h1 class="text-3xl font-bold text-navy mb-2">Dashboard Saya</h1>
+                <p class="text-muted mb-8">Halo, <span id="dash-user-name" class="font-semibold">Pelanggan</span>. Berikut ringkasan pesanan Anda.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+                        <p class="text-2xl font-bold text-blue" id="stat-total">0</p><p class="text-xs text-muted">Total</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+                        <p class="text-2xl font-bold text-accent" id="stat-review">0</p><p class="text-xs text-muted">Review</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+                        <p class="text-2xl font-bold text-purple-600" id="stat-dev">0</p><p class="text-xs text-muted">Dikerjakan</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+                        <p class="text-2xl font-bold text-green-600" id="stat-done">0</p><p class="text-xs text-muted">Selesai</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-navy">Riwayat Pesanan</h3>
+                        <div class="flex gap-2">
+                            <button onclick="navigate('configurator')" class="text-xs bg-blue text-white px-3 py-1 rounded hover:bg-blue/90">+ Rakit Baru</button>
+                            <button onclick="navigate('brief')" class="text-xs bg-accent text-white px-3 py-1 rounded hover:bg-accent/90">+ Ide Baru</button>
+                        </div>
+                    </div>
+                    <div id="orders-list" class="divide-y divide-gray-100">
+                        <div class="p-8 text-center text-muted"><span class="spinner mx-auto mb-2"></span><br>Memuat data...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-navy text-gray-300 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-3 gap-8">
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-6 h-6 text-blue"></i> Bikinin Website</h4>
+                <p class="text-sm text-gray-400">Bebas Pilih, Bebas Rancang, Kami yang Bikinin. Platform pemesanan jasa pembuatan website yang transparan.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Navigasi</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" onclick="navigate('home')" class="hover:text-white">Beranda</a></li>
+                    <li><a href="#" onclick="navigate('catalog')" class="hover:text-white">Katalog Fitur</a></li>
+                    <li><a href="#" onclick="navigate('configurator')" class="hover:text-white">Rakit Website</a></li>
+                    <li><a href="#" onclick="navigate('portfolio')" class="hover:text-white">Portofolio</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Kontak</h4>
+                <ul class="space-y-2 text-sm">
+                    <li id="footer-email" class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> halo@bikininwebsite.com</li>
+                    <li id="footer-wa" class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> +62 812-3456-7890</li>
+                </ul>
+                <div class="mt-6 flex gap-4">
+                    <button onclick="installPWA()" id="pwa-install-btn" class="hidden text-xs bg-blue text-white px-3 py-2 rounded hover:bg-blue/90 flex items-center gap-1"><i data-lucide="download" class="w-4 h-4"></i> Pasang Aplikasi</button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-gray-700 text-center text-sm text-gray-500">
+            &copy; 2026 Bikinin Website. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-muted hover:text-text"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <h2 id="auth-title" class="text-2xl font-bold text-navy mb-6">Masuk ke Akun</h2>
+            <form id="auth-form" class="space-y-4">
+                <div id="auth-name-group" class="hidden">
+                    <label class="block text-sm font-medium text-navy mb-1">Nama Lengkap</label>
+                    <input type="text" id="auth-name" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-navy mb-1">Email</label>
+                    <input type="email" id="auth-email" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-navy mb-1">Password</label>
+                    <input type="password" id="auth-password" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-blue text-white font-bold py-3 rounded-lg hover:bg-blue/90 flex items-center justify-center gap-2">
+                    <span id="auth-btn-text">Masuk</span> <span id="auth-spinner" class="spinner hidden"></span>
+                </button>
+            </form>
+            <p class="text-center text-sm text-muted mt-6">
+                <span id="auth-toggle-text">Belum punya akun?</span>
+                <a href="#" onclick="toggleAuthMode()" id="auth-toggle-link" class="text-blue font-semibold hover:underline">Daftar Sekarang</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // KONFIGURASI PUBLIK
+        // ==========================================
+        const APP_CONFIG = {
+            APP_NAME: "Bikinin Website",
+            SITE_BASE_URL: "https://username.github.io/repository/",
+            APP_BASE_PATH: "Bikinin-Website",
+            SUPABASE_URL: "https://oryapitnuqvfazzekgbx.supabase.co/rest/v1/",
+            SUPABASE_PUBLISHABLE_KEY: "sb_publishable_EKVoIKId9HDI43c5G8qKAg_gJStYwjm",
+            GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzuqMx5IULoI9M9HNJ_xThpMzuVJb02klw060Yu3Th7nGLo26VcaHCYbhn7T5EK3si7/exec",
+            WHATSAPP_NUMBER: "6285813981751",
+            CONTACT_EMAIL: "pesantrenvirtual0@gmail.com"
+        };
+
+        // ==========================================
+        // STATE & INISIALISASI
+        // ==========================================
+        const sb = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_PUBLISHABLE_KEY);
+        const state = {
+            user: null,
+            isAdmin: false,
+            categories: [],
+            items: [],
+            cart: [],
+            currentStep: 0,
+            currentRoute: 'home',
+            isBridgeReady: false,
+            deferredPrompt: null
+        };
+
+        let pendingRequests = {};
+        let requestIdCounter = 0;
+
+        // ==========================================
+        // UTILITAS & UI
+        // ==========================================
+        const formatRupiah = (num) => 'Rp ' + (num || 0).toLocaleString('id-ID');
+        
+        function showToast(msg, type = 'info') {
+            const colors = { info: 'bg-blue', success: 'bg-green-500', error: 'bg-red-500' };
+            const icons = { info: 'info', success: 'check-circle', error: 'alert-circle' };
+            const id = 'toast-' + Date.now();
+            const html = `<div id="${id}" class="toast ${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[250px]">
+                <i data-lucide="${icons[type]}" class="w-5 h-5 flex-shrink-0"></i>
+                <span class="text-sm">${msg}</span>
+            </div>`;
+            document.getElementById('toast-container').insertAdjacentHTML('beforeend', html);
+            lucide.createIcons();
+            setTimeout(() => document.getElementById(id)?.remove(), 4000);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // ROUTING (SPA)
+        // ==========================================
+        function navigate(route) {
+            if (route === 'dashboard' && !state.user) {
+                openAuthModal();
+                return;
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + route);
+            if (target) {
+                target.classList.add('active');
+                state.currentRoute = route;
+                window.scrollTo(0, 0);
+                
+                if (route === 'dashboard') loadMyOrders();
+                if (route === 'catalog') renderCatalogPage();
+                if (route === 'portfolio') renderPortfolioPage();
+            }
+        }
+
+        // ==========================================
+        // GAS BRIDGE COMMUNICATION
+        // ==========================================
+        function initBridge() {
+            const bridge = document.getElementById('gas-bridge');
+            bridge.src = APP_CONFIG.GAS_WEB_APP_URL;
+        }
+
+        function callGAS(action, payload) {
+            return new Promise((resolve, reject) => {
+                if (!state.isBridgeReady && action !== 'healthCheck') {
+                    // Fallback atau tunggu bridge siap
+                }
+                const requestId = `req_${++requestIdCounter}_${Date.now()}`;
+                pendingRequests[requestId] = { resolve, reject };
+                
+                const bridge = document.getElementById('gas-bridge').contentWindow;
+                const authToken = localStorage.getItem('sb_token');
+                
+                bridge.postMessage({ requestId, action, payload, authToken }, APP_CONFIG.GAS_WEB_APP_URL);
+                
+                setTimeout(() => {
+                    if (pendingRequests[requestId]) {
+                        pendingRequests[requestId].reject(new Error('Request timeout'));
+                        delete pendingRequests[requestId];
+                    }
+                }, 30000);
+            });
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'GAS_BRIDGE_READY') {
+                state.isBridgeReady = true;
+                return;
+            }
+            if (event.data && event.data.type === 'GAS_RESPONSE' && pendingRequests[event.data.requestId]) {
+                const { resolve, reject } = pendingRequests[event.data.requestId];
+                if (event.data.success) resolve(event.data.data);
+                else reject(new Error(event.data.error));
+                delete pendingRequests[event.data.requestId];
+            }
+        });
+
+        // ==========================================
+        // AUTENTIKASI SUPABASE
+        // ==========================================
+        let authMode = 'login';
+
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            document.getElementById('auth-title').innerText = authMode === 'login' ? 'Masuk ke Akun' : 'Daftar Akun Baru';
+            document.getElementById('auth-btn-text').innerText = authMode === 'login' ? 'Masuk' : 'Daftar';
+            document.getElementById('auth-toggle-text').innerText = authMode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?';
+            document.getElementById('auth-toggle-link').innerText = authMode === 'login' ? 'Daftar Sekarang' : 'Masuk di sini';
+            document.getElementById('auth-name-group').classList.toggle('hidden', authMode === 'login');
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value;
+            const btnText = document.getElementById('auth-btn-text');
+            const spinner = document.getElementById('auth-spinner');
+            
+            btnText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+
+            try {
+                if (authMode === 'register') {
+                    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name } } });
+                    if (error) throw error;
+                    showToast('Registrasi berhasil! Silakan cek email untuk verifikasi.', 'success');
+                } else {
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    showToast('Login berhasil!', 'success');
+                    closeAuthModal();
+                }
+            } catch (err) {
+                showToast(err.message || 'Terjadi kesalahan', 'error');
+            } finally {
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        });
+
+        sb.auth.onAuthStateChange((event, session) => {
+            if (session) {
+                localStorage.setItem('sb_token', session.access_token);
+                state.user = session.user;
+                checkAdminStatus();
+            } else {
+                localStorage.removeItem('sb_token');
+                state.user = null;
+                state.isAdmin = false;
+            }
+            renderNav();
+            if (state.currentRoute === 'dashboard') loadMyOrders();
+        });
+
+        async function checkAdminStatus() {
+            if (!state.user) return;
+            try {
+                const res = await callGAS('verifyAdmin', {});
+                state.isAdmin = res.isAdmin;
+            } catch (e) {
+                state.isAdmin = false;
+            }
+            renderNav();
+        }
+
+        function renderNav() {
+            const container = document.getElementById('auth-buttons');
+            if (state.user) {
+                container.innerHTML = `
+                    <button onclick="navigate('dashboard')" class="text-sm font-medium text-gray-600 hover:text-blue flex items-center gap-1">
+                        <i data-lucide="user" class="w-4 h-4"></i> Dashboard
+                    </button>
+                    ${state.isAdmin ? `<a href="admin.html" class="text-sm font-medium text-accent hover:underline flex items-center gap-1"><i data-lucide="shield" class="w-4 h-4"></i> Admin</a>` : ''}
+                    <button onclick="logout()" class="text-sm font-medium text-red-500 hover:underline">Keluar</button>
+                `;
+            } else {
+                container.innerHTML = `<button onclick="openAuthModal()" class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue/90">Masuk</button>`;
+            }
+            lucide.createIcons();
+        }
+
+        async function logout() {
+            await sb.auth.signOut();
+            navigate('home');
+            showToast('Anda telah keluar.', 'info');
+        }
+
+        // ==========================================
+        // DATA FETCHING & RENDERING
+        // ==========================================
+        async function loadPublicData() {
+            try {
+                const { data: cats } = await sb.from('catalog_categories').select('*').eq('is_published', true).order('sort_order');
+                const { data: items } = await sb.from('catalog_items').select('*, catalog_item_fields(*), catalog_item_dependencies(*), catalog_item_conflicts(*)').eq('is_active', true).order('sort_order');
+                state.categories = cats || [];
+                state.items = items || [];
+                
+                renderHomeFeatures();
+                renderCatalogPage();
+                renderConfiguratorSteps();
+                
+                const { data: settings } = await sb.from('site_settings').select('*');
+                if(settings) {
+                    const wa = settings.find(s => s.key === 'whatsapp_number')?.value?.replace(/"/g, '') || APP_CONFIG.WHATSAPP_NUMBER;
+                    updateWhatsAppLinks(wa);
+                }
+            } catch (e) {
+                console.error("Error loading public data:", e);
+            }
+        }
+
+        async function loadHomeContent() {
+            try {
+                const { data: portfolios } = await sb.from('portfolio_projects').select('*').eq('is_published', true).order('sort_order').limit(3);
+                renderHomePortfolios(portfolios || []);
+                
+                const { data: faqs } = await sb.from('faq_items').select('*').eq('is_active', true).order('sort_order').limit(5);
+                renderHomeFAQ(faqs || []);
+            } catch (e) {}
+        }
+
+        function renderHomeFeatures() {
+            const grid = document.getElementById('home-features-grid');
+            const featured = state.items.filter(i => i.is_featured).slice(0, 4);
+            grid.innerHTML = featured.length ? featured.map(item => `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="font-bold text-navy mb-2">${item.name}</h3>
+                    <p class="text-sm text-muted mb-4 line-clamp-2">${item.description || 'Komponen standar website.'}</p>
+                    <p class="text-accent font-bold text-lg">${formatRupiah(item.base_price)}</p>
+                </div>
+            `).join('') : '<p class="col-span-full text-center text-muted">Belum ada fitur unggulan.</p>';
+        }
+
+        function renderHomePortfolios(data) {
+            const grid = document.getElementById('home-portfolio-grid');
+            grid.innerHTML = data.map(p => `
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
+                    <div class="h-48 bg-gray-200 overflow-hidden">
+                        <img src="${p.thumbnail_url || 'https://via.placeholder.com/400x250?text=Preview'}" alt="${p.project_name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs text-blue font-semibold uppercase tracking-wider">${p.category || 'Website'}</span>
+                        <h3 class="font-bold text-navy text-lg mt-1 mb-2">${p.project_name}</h3>
+                        <p class="text-sm text-muted mb-4 line-clamp-2">${p.description || ''}</p>
+                        <a href="${p.website_url}" target="_blank" rel="noopener noreferrer" class="text-blue font-semibold text-sm hover:underline flex items-center gap-1">Lihat Website <i data-lucide="external-link" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+            `).join('') || '<p class="col-span-full text-center text-muted">Belum ada portofolio.</p>';
+            lucide.createIcons();
+        }
+
+        function renderHomeFAQ(data) {
+            const list = document.getElementById('home-faq-list');
+            list.innerHTML = data.map(f => `
+                <details class="bg-white rounded-lg border border-gray-200 group">
+                    <summary class="p-4 font-semibold text-navy cursor-pointer flex justify-between items-center">
+                        ${f.question}
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-muted group-open:rotate-180 transition"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-muted text-sm border-t border-gray-100 mt-2">${f.answer}</div>
+                </details>
+            `).join('') || '<p class="text-center text-muted">Belum ada FAQ.</p>';
+            lucide.createIcons();
+        }
+
+        function renderCatalogPage() {
+            const grid = document.getElementById('catalog-grid');
+            const filterCat = document.getElementById('catalog-category-filter');
+            const searchInput = document.getElementById('catalog-search');
+
+            if (filterCat.options.length === 1) {
+                state.categories.forEach(c => {
+                    filterCat.insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.name}</option>`);
+                });
+            }
+
+            const render = () => {
+                const search = searchInput.value.toLowerCase();
+                const catId = filterCat.value;
+                
+                let filtered = state.items;
+                if (catId) filtered = filtered.filter(i => i.category_id === catId);
+                if (search) filtered = filtered.filter(i => i.name.toLowerCase().includes(search) || (i.description && i.description.toLowerCase().includes(search)));
+
+                grid.innerHTML = filtered.length ? filtered.map(item => `
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col">
+                        <h3 class="font-bold text-navy mb-2">${item.name}</h3>
+                        <p class="text-sm text-muted mb-4 flex-grow">${item.description || '-'}</p>
+                        <div class="mb-4">
+                            <p class="text-xs text-muted mb-1">Batas Standar:</p>
+                            <p class="text-xs text-text">${item.limits || 'Sesuai konfigurasi'}</p>
+                        </div>
+                        <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                            <span class="text-accent font-bold">${formatRupiah(item.base_price)}</span>
+                            <button onclick="addToCart('${item.id}')" class="bg-blue text-white px-3 py-1.5 rounded text-sm hover:bg-blue/90 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                            </button>
+                        </div>
+                    </div>
+                `).join('') : '<p class="col-span-full text-center text-muted py-12">Tidak ada item yang cocok.</p>';
+                lucide.createIcons();
+            };
+
+            searchInput.oninput = render;
+            filterCat.onchange = render;
+            render();
+        }
+
+        function renderPortfolioPage() {
+            sb.from('portfolio_projects').select('*').eq('is_published', true).order('sort_order').then(({data}) => {
+                const grid = document.getElementById('portfolio-grid');
+                grid.innerHTML = data.map(p => `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
+                        <div class="h-56 bg-gray-200 overflow-hidden">
+                            <img src="${p.thumbnail_url || 'https://via.placeholder.com/400x300?text=Preview'}" alt="${p.project_name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs text-blue font-semibold uppercase tracking-wider">${p.category || 'Website'}</span>
+                            <h3 class="font-bold text-navy text-xl mt-1 mb-2">${p.project_name}</h3>
+                            <p class="text-sm text-muted mb-4 line-clamp-3">${p.description || ''}</p>
+                            <a href="${p.website_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-navy text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy/90">
+                                Lihat Website <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                `).join('') || '<p class="col-span-full text-center text-muted py-12">Belum ada portofolio.</p>';
+                lucide.createIcons();
+            });
+        }
+
+        // ==========================================
+        // CONFIGURATOR LOGIC
+        // ==========================================
+        function renderConfiguratorSteps() {
+            const nav = document.getElementById('config-steps-nav');
+            const content = document.getElementById('config-steps-content');
+            
+            // Grouping items by category for steps
+            const steps = state.categories.map(c => ({
+                id: c.id,
+                title: c.name,
+                items: state.items.filter(i => i.category_id === c.id)
+            }));
+
+            nav.innerHTML = steps.map((s, i) => `
+                <button onclick="goToStep(${i})" class="step-nav-btn px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 whitespace-nowrap ${i === 0 ? 'border-blue text-blue' : 'border-transparent text-muted hover:text-text'}" data-step="${i}">
+                    ${s.title}
+                </button>
+            `).join('');
+
+            content.innerHTML = steps.map((s, i) => `
+                <div class="step-content ${i === 0 ? 'active' : ''}" data-step="${i}">
+                    <h2 class="text-xl font-bold text-navy mb-4">${s.title}</h2>
+                    <div class="space-y-4">
+                        ${s.items.map(item => renderCartItemCard(item)).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            state.steps = steps;
+            updateCartUI();
+            lucide.createIcons();
+        }
+
+        function renderCartItemCard(item) {
+            const inCart = state.cart.find(c => c.item_id === item.id);
+            return `
+                <div class="bg-white p-4 rounded-lg border border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="flex-grow">
+                        <h4 class="font-semibold text-navy">${item.name}</h4>
+                        <p class="text-sm text-muted">${item.description || ''}</p>
+                        <p class="text-accent font-bold text-sm mt-1">${formatRupiah(item.base_price)}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        ${inCart ? `
+                            <button onclick="removeFromCart('${item.id}')" class="w-8 h-8 rounded-full bg-red-100 text-red-500 flex items-center justify-center hover:bg-red-200"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                            <span class="font-bold w-6 text-center">${inCart.qty}</span>
+                            <button onclick="addToCart('${item.id}')" class="w-8 h-8 rounded-full bg-blue text-white flex items-center justify-center hover:bg-blue/90"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                        ` : `
+                            <button onclick="addToCart('${item.id}')" class="px-4 py-2 bg-blue text-white rounded-lg text-sm hover:bg-blue/90 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function goToStep(index) {
+            state.currentStep = index;
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.step-content[data-step="${index}"]`).classList.add('active');
+            
+            document.querySelectorAll('.step-nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue', 'text-blue');
+                btn.classList.add('border-transparent', 'text-muted');
+            });
+            document.querySelector(`.step-nav-btn[data-step="${index}"]`).classList.add('border-blue', 'text-blue');
+            document.querySelector(`.step-nav-btn[data-step="${index}"]`).classList.remove('border-transparent', 'text-muted');
+
+            document.getElementById('btn-prev-step').classList.toggle('hidden', index === 0);
+            document.getElementById('btn-next-step').classList.toggle('hidden', index === state.steps.length - 1);
+            document.getElementById('btn-submit-config').classList.toggle('hidden', index !== state.steps.length - 1);
+        }
+
+        function changeStep(dir) {
+            const next = state.currentStep + dir;
+            if (next >= 0 && next < state.steps.length) goToStep(next);
+        }
+
+        function addToCart(itemId) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existing = state.cart.find(c => c.item_id === itemId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ item_id: itemId, qty: 1, notes: '', properties: {} });
+            }
+            updateCartUI();
+            renderConfiguratorSteps(); // Re-render to update buttons
+            goToStep(state.currentStep); // Maintain current step
+        }
+
+        function removeFromCart(itemId) {
+            const idx = state.cart.findIndex(c => c.item_id === itemId);
+            if (idx > -1) {
+                if (state.cart[idx].qty > 1) {
+                    state.cart[idx].qty -= 1;
+                } else {
+                    state.cart.splice(idx, 1);
+                }
+            }
+            updateCartUI();
+            renderConfiguratorSteps();
+            goToStep(state.currentStep);
+        }
+
+        function updateCartUI() {
+            const summary = document.getElementById('cart-summary');
+            let subtotal = 0;
+            
+            if (state.cart.length === 0) {
+                summary.innerHTML = '<p class="text-muted text-sm italic">Belum ada item dipilih.</p>';
+            } else {
+                summary.innerHTML = state.cart.map(c => {
+                    const item = state.items.find(i => i.id === c.item_id);
+                    if(!item) return '';
+                    const total = item.base_price * c.qty;
+                    subtotal += total;
+                    return `
+                        <div class="flex justify-between text-sm border-b border-gray-100 pb-2">
+                            <div>
+                                <p class="font-medium text-navy">${item.name} <span class="text-muted">x${c.qty}</span></p>
+                            </div>
+                            <p class="font-semibold text-text">${formatRupiah(total)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const baseFee = 79000; // Default fallback, ideally fetched from price_rules
+            document.getElementById('cart-subtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('cart-basefee').innerText = formatRupiah(baseFee);
+            document.getElementById('cart-total').innerText = formatRupiah(subtotal + baseFee);
+            lucide.createIcons();
+        }
+
+        async function submitConfigurator() {
+            if (!state.user) {
+                showToast('Silakan login terlebih dahulu untuk mengirim pesanan.', 'error');
+                openAuthModal();
+                return;
+            }
+            if (state.cart.length === 0) {
+                showToast('Pilih minimal satu item.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-config');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner mx-auto"></span>';
+
+            try {
+                const payload = {
+                    items: state.cart,
+                    project_type: 'Konfigurator',
+                    visual_style: 'Standar',
+                    notes: ''
+                };
+                const res = await callGAS('submitConfiguratorOrder', payload);
+                showToast(`Pesanan ${res.orderNumber} berhasil dikirim!`, 'success');
+                state.cart = [];
+                updateCartUI();
+                navigate('dashboard');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Kirim Pesanan';
+            }
+        }
+
+        function saveDraft() {
+            showToast('Draft disimpan di perangkat Anda.', 'info');
+            localStorage.setItem('bw_draft', JSON.stringify(state.cart));
+        }
+
+        // ==========================================
+        // BRIEF FORM
+        // ==========================================
+        document.getElementById('brief-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!state.user) {
+                showToast('Silakan login terlebih dahulu.', 'error');
+                openAuthModal();
+                return;
+            }
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner mx-auto"></span>';
+
+            const formData = new FormData(e.target);
+            const payload = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await callGAS('submitCustomBrief', payload);
+                showToast(`Permintaan ${res.orderNumber} diterima. Admin akan menghubungi Anda.`, 'success');
+                e.target.reset();
+                navigate('dashboard');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Kirim Permintaan';
+                lucide.createIcons();
+            }
+        });
+
+        // ==========================================
+        // DASHBOARD PELANGGAN
+        // ==========================================
+        async function loadMyOrders() {
+            if (!state.user) return;
+            const list = document.getElementById('orders-list');
+            list.innerHTML = '<div class="p-8 text-center text-muted"><span class="spinner mx-auto mb-2"></span><br>Memuat data...</div>';
+            
+            try {
+                const orders = await callGAS('getMyOrders', {});
+                document.getElementById('dash-user-name').innerText = state.user.user_metadata?.full_name || state.user.email;
+                
+                let stats = { total: 0, review: 0, dev: 0, done: 0 };
+                orders.forEach(o => {
+                    stats.total++;
+                    if (['NEW', 'UNDER_REVIEW', 'NEED_CLARIFICATION'].includes(o.Status)) stats.review++;
+                    else if (['IN_DEVELOPMENT', 'REVISION'].includes(o.Status)) stats.dev++;
+                    else if (o.Status === 'COMPLETED') stats.done++;
+                });
+
+                document.getElementById('stat-total').innerText = stats.total;
+                document.getElementById('stat-review').innerText = stats.review;
+                document.getElementById('stat-dev').innerText = stats.dev;
+                document.getElementById('stat-done').innerText = stats.done;
+
+                if (orders.length === 0) {
+                    list.innerHTML = '<div class="p-8 text-center text-muted">Belum ada pesanan.</div>';
+                    return;
+                }
+
+                list.innerHTML = orders.map(o => {
+                    const statusColors = {
+                        'NEW': 'bg-blue-100 text-blue-800',
+                        'UNDER_REVIEW': 'bg-yellow-100 text-yellow-800',
+                        'IN_DEVELOPMENT': 'bg-purple-100 text-purple-800',
+                        'COMPLETED': 'bg-green-100 text-green-800',
+                        'CANCELLED': 'bg-red-100 text-red-800'
+                    };
+                    const colorClass = statusColors[o.Status] || 'bg-gray-100 text-gray-800';
+                    
+                    return `
+                        <div class="p-4 hover:bg-gray-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <p class="font-bold text-navy">${o.OrderNumber}</p>
+                                <p class="text-sm text-muted">${o.RouteType === 'configurator' ? 'Rakit Website' : 'Ceritakan Ide'} • ${new Date(o.CreatedAt).toLocaleDateString('id-ID')}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${colorClass}">${o.Status.replace('_', ' ')}</span>
+                                <a href="https://wa.me/${APP_CONFIG.WHATSAPP_NUMBER}?text=Halo,%20saya%20ingin%20membahas%20pesanan%20${o.OrderNumber}" target="_blank" class="text-green-600 hover:text-green-700"><i data-lucide="message-circle" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            } catch (err) {
+                list.innerHTML = `<div class="p-8 text-center text-red-500">${err.message}</div>`;
+            }
+        }
+
+        // ==========================================
+        // UTILITIES & PWA
+        // ==========================================
+        function updateWhatsAppLinks(number) {
+            const num = number.replace(/[^0-9]/g, '');
+            const msg = encodeURIComponent(`Halo Bikinin Website, saya ingin berkonsultasi mengenai pembuatan website.`);
+            const url = `https://wa.me/${num}?text=${msg}`;
+            
+            document.getElementById('wa-consult-link').href = url;
+            document.getElementById('brief-wa-link').href = url;
+            document.getElementById('footer-wa').innerHTML = `<i data-lucide="phone" class="w-4 h-4"></i> +${num.substring(0,2)} ${num.substring(2)}`;
+            lucide.createIcons();
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            state.deferredPrompt = e;
+            document.getElementById('pwa-install-btn').classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (!state.deferredPrompt) return;
+            state.deferredPrompt.prompt();
+            state.deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') showToast('Aplikasi berhasil dipasang!', 'success');
+                state.deferredPrompt = null;
+                document.getElementById('pwa-install-btn').classList.add('hidden');
+            });
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initBridge();
+            loadPublicData();
+            loadHomeContent();
+            renderNav();
+            
+            // Load draft if exists
+            const draft = localStorage.getItem('bw_draft');
+            if (draft) {
+                try { state.cart = JSON.parse(draft); } catch(e) {}
+            }
+        });
+
+    </script>
+</body>
+</html>
