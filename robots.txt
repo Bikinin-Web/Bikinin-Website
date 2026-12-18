@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /Bikinin-Website/
+Disallow: /Bikinin-Website/admin.html
+Disallow: /Bikinin-Website/sw.js
+Disallow: /Bikinin-Website/manifest.webmanifest
+Disallow: /Bikinin-Website/404.html
+
+Sitemap: https://bikinin-web.github.io/Bikinin-Website/sitemap.xml
