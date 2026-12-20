@@ -245,27 +245,33 @@ $('#gGo').addEventListener('click', async ()=>{
   enterPortal(data.session);
 });
 $('#pLogout').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
-async function boot(){ const {data:{session}} = await sb.auth.getSession(); if(session) enterPortal(session); }
-sb.auth.onAuthStateChange((e,s)=>{ if(s && !state.session) enterPortal(s); });
-
+let entering = false;
+async function boot(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(session) enterPortal(session);
+}
+sb.auth.onAuthStateChange((ev,s)=>{ if(ev==='SIGNED_IN' && s && !state.session) enterPortal(s); });
 async function enterPortal(session){
+  if(entering) return; entering = true;
   state.session = session;
   $('#gate').style.display='none'; $('#app').classList.add('on');
+  /* 1) Data Supabase dimuat lebih dulu agar halaman langsung bisa dipakai */
+  $('#orderWrap').innerHTML = '<div class="empty">Memuat riwayat pesanan…</div>';
   try{
-    const res = await gasPost({ action:'myOrders', email: session.user.email, userId: session.user.id });
-    state.orders = res.orders || [];
-  }catch(e){ state.orders = []; }
-  const ids = state.orders.map(o=>o.orderId);
-  if(ids.length){
-    const t = await sb.from('order_tracks').select('*').in('order_id', ids);
+    const [t,b,r] = await Promise.all([
+      sb.from('order_tracks').select('*').or(`user_id.eq.${session.user.id},email.eq.${session.user.email}`),
+      sb.from('briefs').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false}),
+      sb.from('revisions').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false})
+    ]);
     state.tracks = Object.fromEntries((t.data||[]).map(x=>[x.order_id,x]));
-  }
-  const [b,r] = await Promise.all([
-    sb.from('briefs').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false}),
-    sb.from('revisions').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false})
-  ]);
-  state.briefs = b.data||[]; state.revs = r.data||[];
-  renderOrders(); renderBriefs(); renderRevs(); fillSelects();
+    state.briefs = b.data||[]; state.revs = r.data||[];
+  }catch(e){ toast('Gagal memuat data pelacakan: '+e.message, true); }
+  renderBriefs(); renderRevs();
+  /* 2) Riwayat pesanan dari Spreadsheet dimuat di latar belakang (boleh lambat) */
+  gasPost({ action:'myOrders', email: session.user.email, userId: session.user.id })
+    .then(res=>{ state.orders = res.orders||[]; })
+    .catch(()=>{ state.orders = []; toast('Riwayat pesanan gagal dimuat dari server pesanan.', true); })
+    .then(()=>{ fillSelects(); renderOrders(); entering = false; });
 }
 
 /* ---------- tab ---------- */
@@ -337,7 +343,7 @@ function printBast(id){
   if(!o||!t) return toast('Data pesanan tidak ditemukan.', true);
   const feats = String(o.ringkasan||'').split(';').filter(Boolean).map(f=>'<li>'+esc(f.trim())+'</li>').join('');
   const w = window.open('', '_blank');
-  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Berita Acara ${esc(id)}</title>
+  if(!w){ entering = false; return toast('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.', true); }  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Berita Acara ${esc(id)}</title>
   <style>body{font-family:Calibri,Arial,sans-serif;color:#0C1B3A;padding:40px;font-size:13px;line-height:1.5}
   h1{font-size:17px;text-align:center;margin:0 0 4px}h2{font-size:13px;text-align:center;font-weight:normal;margin:0 0 22px;color:#5A6B8C}
   table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #9DB4DC;padding:8px 10px;vertical-align:top;text-align:left}
