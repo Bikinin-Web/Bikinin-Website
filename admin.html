@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel Admin — Bikinin Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F8FF;--card:#fff;--ink:#0C1B3A;--mut:#5A6B8C;--line:#DCE6F7;--blue:#1E5EF3;--blue-d:#1348C4;--navy:#0A1E46;--sky:#EAF1FF;--amb:#B45309;--amb-bg:#FFF6E6;--grn:#0F7B4D;--red:#C2333B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14.5px;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icS{width:15px;height:15px}
+.disp{font-family:'Sora',sans-serif}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;transition:.18s;white-space:nowrap}
+.btnP{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(30,94,243,.25)}
+.btnP:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btnG{border:1.5px solid var(--line);background:#fff}
+.btnG:hover{border-color:var(--blue);color:var(--blue)}
+.btnD{border:1.5px solid #F5D2D5;background:#fff;color:var(--red)}
+.btnD:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btnD.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.btnSm{padding:8px 13px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* login */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gateCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;width:min(400px,100%);box-shadow:0 20px 50px rgba(12,27,58,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Sora';font-weight:800;font-size:18px;margin-bottom:6px}
+.logoB{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.logo em{font-style:normal;color:var(--blue)}
+.fld{margin-bottom:12px}
+.fld label{font-size:12.5px;font-weight:800;display:block;margin-bottom:6px}
+.fIn{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;transition:.16s;background:#fff}
+.fIn:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,94,243,.12)}
+textarea.fIn{min-height:90px;resize:vertical}
+/* app shell */
+.app{display:none}
+.app.on{display:block}
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);height:62px;display:flex;align-items:center;gap:14px;padding:0 22px}
+.topbar .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--sky);color:var(--blue-d);padding:4px 11px;border-radius:99px}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 62px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+.side button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 14px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut);margin-bottom:4px;text-align:left}
+.side button:hover{background:var(--sky);color:var(--ink)}
+.side button.on{background:var(--navy);color:#fff}
+.main{padding:28px 30px 60px;max-width:1080px;width:100%}
+.page{display:none}
+.page.on{display:block}
+.pHead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.pHead h1{font-family:'Sora';font-size:22px}
+.pHead p{color:var(--mut);font-size:13.5px}
+/* kartu & tabel */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:26px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px}
+.kpi b{font-family:'Sora';font-size:26px;display:block}
+.kpi span{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.tableWrap{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:left;padding:13px 16px;border-bottom:1.5px solid var(--line);background:#FBFDFF}
+td{padding:13px 16px;border-bottom:1px solid var(--line);font-size:13.8px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.click{cursor:pointer}
+tr.click:hover{background:#F7FAFF}
+.stBadge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:99px}
+.sBaru{background:var(--sky);color:var(--blue-d)}.sDihubungi{background:var(--amb-bg);color:var(--amb)}.sDikerjakan{background:#EDF4FF;color:#1348C4}.sRevisi{background:#FFF0F1;color:var(--red)}.sSelesai{background:#E7F6EE;color:var(--grn)}.sDibatalkan{background:#F1F3F8;color:var(--mut)}
+.chipStat{display:inline-flex;gap:7px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:700;margin:0 8px 8px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .fIn{max-width:280px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.mono{font-variant-numeric:tabular-nums;font-weight:700}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:16px;width:min(560px,100%);max-height:88vh;overflow:auto;padding:28px;animation:pop .22s}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.mdT{font-family:'Sora';font-size:18px;font-weight:800;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ckRow{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13.5px}
+.kv{display:grid;gap:9px;font-size:13.5px}
+.kv div{display:flex;gap:10px}.kv b{min-width:110px;color:var(--mut);font-weight:700}
+.toastBox{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:grid;gap:8px;width:min(420px,92vw)}
+.toast{background:var(--navy);color:#fff;border-radius:11px;padding:13px 18px;font-size:13.5px;font-weight:600;box-shadow:0 12px 30px rgba(10,30,70,.35)}
+.toast.err{background:var(--red)}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .side{display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:10px}
+ .side button{width:auto;flex:none;margin:0 4px}
+ .main{padding:20px 16px 60px}
+ .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 2.5h12V21l-2-1.5-2 1.5-2-1.5L10 21l-2-1.5L6 21V2.5z"/><path d="M9.5 8h5M9.5 12h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L16.7 4.3a2 2 0 0 1 2.9 2.9L8.2 18.8 4 20z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 13.5h9.4L17.5 7M10 11v6M14 11v6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM20.5 20.5L16 16"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.6-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.6 5.7L4 15.5M4 20v-4.5h4.5"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4L11 13M9 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9.5 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3.5M16.5 17l5-5-5-5M21.5 12h-11"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6.5 8h11l-.9 12.5H7.4L6.5 8zM9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9L12 2.8zM3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5 21 8.5l-9 5-9-5 9-5zM4.5 12.8 12 17l7.5-4.2M4.5 16.8 12 21l7.5-4.2"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17v-13z"/><path d="M3.5 17l5.2-5.2 3.8 3.8 3-3 5 4.9"/></symbol>
+<symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 10.5v3l4 .8L8.3 20h2.5l-1.3-4.7L21 17.5v-13L7 8.5l-4 2z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h8.8M17.2 8H20M4 16h2.8M11.2 16H20M15 5.8v4.4M9 13.8v4.4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9v11.5h4.7v-6h3.6v6h4.7V9"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2v9z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9.5H6V11zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+</svg>
+
+<!-- ===== GERBANG LOGIN ===== -->
+<div class="gate" id="gate">
+ <div class="gateCard">
+  <div class="logo"><span class="logoB"><svg class="ico"><use href="#i-logo"/></svg></span>Bikinin<em>Website</em></div>
+  <p style="color:var(--mut);font-size:13.5px;margin:4px 0 22px">Panel khusus admin. Masuk dengan akun yang ber-role <b>admin</b>.</p>
+  <div id="gateErr" style="display:none;background:#FFF0F1;color:var(--red);border-radius:10px;padding:12px 14px;font-size:13px;font-weight:600;margin-bottom:14px"></div>
+  <div class="fld"><label>Email</label><input class="fIn" id="gEmail" type="email"></div>
+  <div class="fld"><label>Kata Sandi</label><input class="fIn" id="gPass" type="password"></div>
+  <button class="btn btnP" id="gGo" style="width:100%;justify-content:center;margin-top:6px"><svg class="ico icS"><use href="#i-lock"/></svg>Masuk Panel</button>
+ </div>
+</div>
+
+<!-- ===== APLIKASI ADMIN ===== -->
+<div class="app" id="app">
+ <div class="topbar">
+  <div class="logo"><span class="logoB"><svg class="ico"><use href="#i-logo"/></svg></span>Bikinin<em>Website</em></div>
+  <span class="pill">PANEL ADMIN</span>
+  <div class="right">
+   <a class="btn btnG btnSm" href="index.html" target="_blank"><svg class="ico icS"><use href="#i-ext"/></svg>Lihat Situs</a>
+   <button class="btn btnG btnSm" id="adLogout"><svg class="ico icS"><use href="#i-out"/></svg>Keluar</button>
+  </div>
+ </div>
+ <div class="shell">
+  <nav class="side" id="sideNav">
+   <button class="on" data-page="dash"><svg class="ico"><use href="#i-home"/></svg>Dashboard</button>
+   <button data-page="orders"><svg class="ico"><use href="#i-bag"/></svg>Pesanan</button>
+   <button data-page="catalog"><svg class="ico"><use href="#i-box"/></svg>Katalog Fitur</button>
+   <button data-page="cats"><svg class="ico"><use href="#i-layers"/></svg>Kategori</button>
+   <button data-page="porto"><svg class="ico"><use href="#i-image"/></svg>Portofolio</button>
+   <button data-page="ann"><svg class="ico"><use href="#i-mega"/></svg>Pengumuman</button>
+   <button data-page="set"><svg class="ico"><use href="#i-sliders"/></svg>Pengaturan</button>
+  </nav>
+  <div class="main">
+   <div class="page on" id="pg-dash">
+    <div class="pHead"><div><h1>Dashboard</h1><p>Ringkasan platform hari ini.</p></div></div>
+    <div class="cards" id="kpiRow"></div>
+    <h3 class="disp" style="font-size:15px;margin:8px 0 12px">Pesanan menurut status</h3>
+    <div id="statusChips"></div>
+    <h3 class="disp" style="font-size:15px;margin:20px 0 12px">Pesanan terbaru</h3>
+    <div class="tableWrap"><table><thead><tr><th>ID</th><th>Nama</th><th>Tipe</th><th>Total</th><th>Status</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-orders">
+    <div class="pHead"><div><h1>Pesanan</h1><p>Semua pesanan dari Spreadsheet, terbaru di atas.</p></div>
+     <button class="btn btnG btnSm" id="ordRefresh"><svg class="ico icS"><use href="#i-refresh"/></svg>Muat Ulang</button></div>
+    <div class="toolbar">
+     <input class="fIn" id="ordSearch" placeholder="Cari nama / ID / email…">
+     <select class="fIn" id="ordFilter" style="max-width:180px"><option value="">Semua status</option></select>
+    </div>
+    <div class="tableWrap"><table><thead><tr><th>Waktu</th><th>ID</th><th>Nama</th><th>Tipe</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-catalog">
+    <div class="pHead"><div><h1>Katalog Fitur</h1><p>Item yang bisa dibelanjakan klien. Harga bisa kamu ubah kapan saja.</p></div>
+     <button class="btn btnP" id="itemAdd"><svg class="ico icS"><use href="#i-plus"/></svg>Tambah Item</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Status</th><th style="width:120px">Aksi</th></tr></thead><tbody id="itemBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-cats">
+    <div class="pHead"><div><h1>Kategori</h1><p>Pengelompokan fitur di katalog.</p></div>
+     <button class="btn btnP" id="catAdd"><svg class="ico icS"><use href="#i-plus"/></svg>Tambah Kategori</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Nama</th><th>Slug</th><th>Urutan</th><th>Status</th><th style="width:120px">Aksi</th></tr></thead><tbody id="catBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-porto">
+    <div class="pHead"><div><h1>Portofolio</h1><p>Tempel URL web yang sudah jadi agar bisa dilihat calon klien.</p></div>
+     <button class="btn btnP" id="pfAdd"><svg class="ico icS"><use href="#i-plus"/></svg>Tambah Portofolio</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Judul</th><th>URL</th><th>Urutan</th><th>Status</th><th style="width:120px">Aksi</th></tr></thead><tbody id="pfBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-ann">
+    <div class="pHead"><div><h1>Pengumuman</h1><p>Banner yang tampil di bagian atas situs publik.</p></div>
+     <button class="btn btnP" id="annAdd"><svg class="ico icS"><use href="#i-plus"/></svg>Tambah Pengumuman</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Judul</th><th>Tipe</th><th>Status</th><th style="width:120px">Aksi</th></tr></thead><tbody id="annBody"></tbody></table></div>
+   </div>
+   <div class="page" id="pg-set">
+    <div class="pHead"><div><h1>Pengaturan</h1><p>Nilai-nilai global situs publik.</p></div></div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:24px;max-width:560px">
+     <div class="fld"><label>Tagline situs</label><input class="fIn" id="s_tagline"></div>
+     <div class="fld"><label>Nomor WhatsApp (format 62xxx)</label><input class="fIn" id="s_wa"></div>
+     <div class="fld"><label>URL APK Android (kosongkan jika belum ada)</label><input class="fIn" id="s_apk" placeholder="https://…/bikinin-website.apk"></div>
+     <div class="fld"><label>Email admin (ditampilkan di situs)</label><input class="fIn" id="s_adminmail"></div>
+     <div class="fld"><label>Catatan footer</label><textarea class="fIn" id="s_footer"></textarea></div>
+     <button class="btn btnP" id="setSave">Simpan Pengaturan</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- MODAL GENERIK -->
+<div class="ov" id="ov"><div class="modal" id="modalBody"></div></div>
+<div class="toastBox" id="toastBox"></div>
+
+<script>
+const CONFIG = {
+  SUPABASE_URL: "https://weuvfjcafpvzwmseywmp.supabase.co",      // ganti
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndldXZmamNhZnB2endtc2V5d21wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTgyOTMsImV4cCI6MjExMzI5NDI5M30.4om_EGau4lpLa49FXBlljEJykCMyKmerPtBDKk_uGxg",                  // ganti
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwyXtbFZi-8Ks4UiN1ryUN-KFRRgXI1vs12QxfrzlzrZAWk86CyPJ3KG3DMoGfS-WU/exec", // ganti (URL /exec)
+  ADMIN_KEY: "bismillah310108",                        // ganti, samakan dengan Script Properties
+  DEFAULT_WA: "6285813981751"                            // ganti
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ================= UTIL ================= */
+const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp ' + Math.round(Number(n)||0).toLocaleString('id-ID');
+const gasPost = p => fetch(CONFIG.GAS_URL, { method:'POST', body: JSON.stringify(p) }).then(r => r.json());
+function toast(m, err){ const t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=m; $('#toastBox').appendChild(t); setTimeout(()=>t.remove(),3400); }
+const ICONS = ['box','layout','drop','type','layers','image','zap','moon','home','user','tag','file','message','pencil','mail','map','eye','star','clock','megaphone','search','shield','lock','grid','database','link','send','external','share','chart','globe','refresh'];
+function modal(html){ $('#modalBody').innerHTML = html; $('#ov').classList.add('on'); }
+function closeModal(){ $('#ov').classList.remove('on'); }
+$('#ov').addEventListener('click', e => { if(e.target.id==='ov') closeModal(); });
+/* hapus dengan konfirmasi dua-klik */
+function armDelete(btn, fn){
+  if(btn.classList.contains('arm')){ fn(); return; }
+  btn.classList.add('arm'); btn.innerHTML = '<svg class="ico icS"><use href="#i-trash"/></svg>Yakin?';
+  setTimeout(()=>{ btn.classList.remove('arm'); btn.innerHTML = '<svg class="ico icS"><use href="#i-trash"/></svg>Hapus'; }, 2600);
+}
+
+/* ================= DATA ================= */
+let DB = { cats:[], items:[], porto:[], ann:[], settings:{} };
+let ORDERS = [], STATUSES = [];
+async function loadDB(){
+  const [c,i,p,a,s] = await Promise.all([
+    sb.from('categories').select('*').order('sort_order'),
+    sb.from('items').select('*').order('sort_order'),
+    sb.from('portfolio').select('*').order('sort_order'),
+    sb.from('announcements').select('*').order('created_at',{ascending:false}),
+    sb.from('settings').select('*')
+  ]);
+  DB.cats = c.data||[]; DB.items = i.data||[]; DB.porto = p.data||[]; DB.ann = a.data||[];
+  DB.settings = {}; (s.data||[]).forEach(r => DB.settings[r.key]=r.value);
+}
+async function loadOrders(){
+  const res = await gasPost({ action:'adminOrders', key: CONFIG.ADMIN_KEY });
+  if(!res.ok) throw new Error(res.error);
+  ORDERS = res.orders||[]; STATUSES = res.statuses||[];
+}
+
+/* ================= AUTH GATE ================= */
+async function boot(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(session){ const ok = await enter(session); if(ok) return; }
+  $('#gate').style.display = 'grid';
+}
+async function enter(session){
+  const {data:prof} = await sb.from('profiles').select('role,name').eq('id', session.user.id).maybeSingle();
+  if(!prof || prof.role !== 'admin'){
+    $('#gateErr').style.display='block';
+    $('#gateErr').textContent = 'Akun ini bukan admin. Minta pemilik platform mengatur role admin di tabel profiles.';
+    await sb.auth.signOut();
+    return false;
+  }
+  $('#gate').style.display='none'; $('#app').classList.add('on');
+  await loadDB(); try{ await loadOrders(); }catch(e){ toast('Gagal memuat pesanan: '+e.message, true); }
+  renderAll();
+  return true;
+}
+$('#gGo').addEventListener('click', async ()=>{
+  const email = $('#gEmail').value.trim(), pass = $('#gPass').value;
+  if(!email||!pass) return toast('Isi email dan kata sandi.', true);
+  $('#gGo').disabled = true;
+  const {data,error} = await sb.auth.signInWithPassword({ email, password: pass });
+  $('#gGo').disabled = false;
+  if(error) return toast(error.message, true);
+  await enter(data.session);
+});
+$('#adLogout').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+
+/* ================= NAV ================= */
+$('#sideNav').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if(!b) return;
+  $$('#sideNav button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  $$('.page').forEach(p=>p.classList.remove('on')); $('#pg-'+b.dataset.page).classList.add('on');
+});
+
+/* ================= RENDER ================= */
+function renderAll(){ renderDash(); renderOrders(); renderItems(); renderCats(); renderPorto(); renderAnn(); renderSettings(); }
+const catName = id => (DB.cats.find(c=>c.id===id)||{}).name || '—';
+function renderDash(){
+  $('#kpiRow').innerHTML = [
+    ['Item Katalog', DB.items.length], ['Kategori', DB.cats.length],
+    ['Portofolio', DB.porto.length], ['Total Pesanan', ORDERS.length],
+    ['Nilai Pesanan', rp(ORDERS.reduce((s,o)=>s+(o.tipe==='Rakit'?o.total:0),0))]
+  ].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+  const by = {}; STATUSES.forEach(s=>by[s]=0); ORDERS.forEach(o=>{ by[o.status]=(by[o.status]||0)+1; });
+  $('#statusChips').innerHTML = STATUSES.map(s=>`<span class="chipStat"><span class="stBadge s${s}">${s}</span>${by[s]||0}</span>`).join('');
+  $('#recentBody').innerHTML = ORDERS.slice(0,5).map(o=>`<tr><td class="mono">${esc(o.orderId)}</td><td>${esc(o.nama)}</td><td>${esc(o.tipe)}</td><td class="mono">${o.tipe==='Rakit'?rp(o.total):'—'}</td><td><span class="stBadge s${esc(o.status)}">${esc(o.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada pesanan.</td></tr>';
+}
+function renderOrders(){
+  $('#ordFilter').innerHTML = '<option value="">Semua status</option>' + STATUSES.map(s=>`<option>${s}</option>`).join('');
+  applyOrdFilter();
+}
+function applyOrdFilter(){
+  const q = $('#ordSearch').value.toLowerCase(), f = $('#ordFilter').value;
+  const list = ORDERS.filter(o => (!f || o.status===f) && (!q || (o.nama+o.orderId+o.email).toLowerCase().includes(q)));
+  $('#ordBody').innerHTML = list.map((o,i)=>`<tr class="click" data-oid="${esc(o.orderId)}">
+    <td>${esc(o.ts)}</td><td class="mono">${esc(o.orderId)}</td><td>${esc(o.nama)}<div style="font-size:11.5px;color:var(--mut)">${esc(o.email||o.wa)}</div></td>
+    <td>${esc(o.tipe)}</td><td class="mono">${o.tipe==='Rakit'?rp(o.total):'—'}</td>
+    <td><span class="stBadge s${esc(o.status)}">${esc(o.status)}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Tidak ada pesanan yang cocok.</td></tr>';
+}
+$('#ordSearch').addEventListener('input', applyOrdFilter);
+$('#ordFilter').addEventListener('change', applyOrdFilter);
+$('#ordRefresh').addEventListener('click', async ()=>{ toast('Memuat ulang…'); try{ await loadOrders(); renderDash(); renderOrders(); toast('Pesanan dimuat ulang.'); }catch(e){ toast(e.message,true); } });
+$('#ordBody').addEventListener('click', e => {
+  const tr = e.target.closest('[data-oid]'); if(!tr) return;
+  const o = ORDERS.find(x=>x.orderId===tr.dataset.oid); if(!o) return;
+  modal(`
+   <div class="mdT">${esc(o.orderId)} <span class="stBadge s${esc(o.status)}" style="vertical-align:middle">${esc(o.status)}</span></div>
+   <div class="kv" style="margin-bottom:16px">
+    <div><b>Waktu</b><span>${esc(o.ts)}</span></div>
+    <div><b>Nama</b><span>${esc(o.nama)}</span></div>
+    <div><b>Email</b><span>${esc(o.email||'-')}</span></div>
+    <div><b>WhatsApp</b><span>${esc(o.wa||'-')}</span></div>
+    <div><b>Total</b><span class="mono">${o.tipe==='Rakit'?rp(o.total):'Disepakati via diskusi'}</span></div>
+    ${o.budget?`<div><b>Budget</b><span>${esc(o.budget)}</span></div>`:''}
+    ${o.referensi?`<div><b>Referensi</b><span>${esc(o.referensi)}</span></div>`:''}
+    <div><b>Item</b><span>${esc(o.ringkasan||'-')}</span></div>
+    ${o.cerita?`<div><b>Cerita</b><span>${esc(o.cerita)}</span></div>`:''}
+   </div>
+   <div class="grid2">
+    <div class="fld"><label>Status</label><select class="fIn" id="moStatus">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="fld"><label>Catatan admin</label><input class="fIn" id="moNote" value="${esc(o.catatanAdmin||'')}"></div>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+    <button class="btn btnP" id="moSave">Simpan Status</button>
+    ${o.wa?`<a class="btn btnG" target="_blank" href="https://wa.me/${esc(o.wa.replace(/\D/g,''))}">Chat Klien</a>`:''}
+   </div>`);
+  $('#moSave').addEventListener('click', async ()=>{
+    $('#moSave').disabled = true;
+    const res = await gasPost({ action:'updateOrderStatus', key:CONFIG.ADMIN_KEY, orderId:o.orderId, status:$('#moStatus').value, note:$('#moNote').value });
+    $('#moSave').disabled = false;
+    if(res.ok){ o.status = res.status; o.catatanAdmin = $('#moNote').value; renderOrders(); renderDash(); closeModal(); toast('Status diperbarui.'); }
+    else toast(res.error||'Gagal menyimpan.', true);
+  });
+});
+
+/* ---- katalog ---- */
+function renderItems(){
+  $('#itemBody').innerHTML = DB.items.map(it=>`<tr>
+   <td><b>${esc(it.name)}</b>${it.is_popular?' <span class="stBadge sDihubungi">LARIS</span>':''}<div style="font-size:12px;color:var(--mut)">${esc((it.description||'').slice(0,70))}</div></td>
+   <td>${esc(catName(it.category_id))}</td><td class="mono">${Number(it.price)===0?'Gratis':rp(it.price)}</td>
+   <td><span class="stBadge ${it.is_active?'sSelesai':'sDibatalkan'}">${it.is_active?'Aktif':'Nonaktif'}</span></td>
+   <td><button class="btn btnG btnSm" data-edit-item="${it.id}"><svg class="ico icS"><use href="#i-pencil"/></svg>Edit</button>
+       <button class="btn btnD btnSm" data-del-item="${it.id}"><svg class="ico icS"><use href="#i-trash"/></svg>Hapus</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada item.</td></tr>';
+}
+function itemForm(it){
+  it = it || {};
+  modal(`<div class="mdT">${it.id?'Edit':'Tambah'} Item</div>
+   <div class="fld"><label>Nama fitur</label><input class="fIn" id="iName" value="${esc(it.name||'')}"></div>
+   <div class="grid2">
+    <div class="fld"><label>Kategori</label><select class="fIn" id="iCat">${DB.cats.map(c=>`<option value="${c.id}" ${c.id===it.category_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Harga (Rp)</label><input class="fIn" id="iPrice" type="number" min="0" step="500" value="${it.price??3000}"></div>
+   </div>
+   <div class="grid2">
+    <div class="fld"><label>Ikon</label><select class="fIn" id="iIcon">${ICONS.map(ic=>`<option ${ic===it.icon?'selected':''}>${ic}</option>`).join('')}</select></div>
+    <div class="fld"><label>Urutan</label><input class="fIn" id="iSort" type="number" value="${it.sort_order??0}"></div>
+   </div>
+   <div class="fld"><label>Deskripsi singkat</label><textarea class="fIn" id="iDesc">${esc(it.description||'')}</textarea></div>
+   <div style="display:flex;gap:18px;margin:6px 0 16px">
+    <label class="ckRow"><input type="checkbox" id="iActive" ${it.is_active!==false?'checked':''}> Aktif</label>
+    <label class="ckRow"><input type="checkbox" id="iPop" ${it.is_popular?'checked':''}> Label Laris</label>
+   </div>
+   <button class="btn btnP" id="iSave">Simpan Item</button>`);
+  $('#iSave').addEventListener('click', async ()=>{
+    const row = { name:$('#iName').value.trim(), category_id:$('#iCat').value, price:Number($('#iPrice').value)||0,
+      icon:$('#iIcon').value, sort_order:Number($('#iSort').value)||0, description:$('#iDesc').value.trim(),
+      is_active:$('#iActive').checked, is_popular:$('#iPop').checked };
+    if(!row.name) return toast('Nama wajib diisi.', true);
+    $('#iSave').disabled = true;
+    const q = it.id ? sb.from('items').update(row).eq('id', it.id) : sb.from('items').insert(row);
+    const {error} = await q;
+    $('#iSave').disabled = false;
+    if(error) return toast(error.message, true);
+    await loadDB(); renderItems(); renderDash(); closeModal(); toast('Item disimpan.');
+  });
+}
+$('#itemAdd').addEventListener('click', ()=>itemForm(null));
+$('#itemBody').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit-item]');
+  if(ed) return itemForm(DB.items.find(x=>x.id===ed.dataset.editItem));
+  const dl = e.target.closest('[data-del-item]');
+  if(dl) armDelete(dl, async ()=>{
+    const {error} = await sb.from('items').delete().eq('id', dl.dataset.delItem);
+    if(error) return toast(error.message, true);
+    await loadDB(); renderItems(); renderDash(); toast('Item dihapus.');
+  });
+});
+
+/* ---- kategori ---- */
+function renderCats(){
+  $('#catBody').innerHTML = DB.cats.map(c=>`<tr>
+   <td><b>${esc(c.name)}</b><div style="font-size:12px;color:var(--mut)">${esc(c.description||'')}</div></td>
+   <td class="mono">${esc(c.slug)}</td><td>${c.sort_order}</td>
+   <td><span class="stBadge ${c.is_active?'sSelesai':'sDibatalkan'}">${c.is_active?'Aktif':'Nonaktif'}</span></td>
+   <td><button class="btn btnG btnSm" data-edit-cat="${c.id}"><svg class="ico icS"><use href="#i-pencil"/></svg>Edit</button>
+       <button class="btn btnD btnSm" data-del-cat="${c.id}"><svg class="ico icS"><use href="#i-trash"/></svg>Hapus</button></td></tr>`).join('');
+}
+function catForm(c){
+  c = c || {};
+  modal(`<div class="mdT">${c.id?'Edit':'Tambah'} Kategori</div>
+   <div class="fld"><label>Nama</label><input class="fIn" id="cName" value="${esc(c.name||'')}"></div>
+   <div class="grid2">
+    <div class="fld"><label>Slug (huruf kecil, tanpa spasi)</label><input class="fIn" id="cSlug" value="${esc(c.slug||'')}"></div>
+    <div class="fld"><label>Urutan</label><input class="fIn" id="cSort" type="number" value="${c.sort_order??0}"></div>
+   </div>
+   <div class="fld"><label>Deskripsi</label><input class="fIn" id="cDesc" value="${esc(c.description||'')}"></div>
+   <label class="ckRow" style="margin-bottom:16px"><input type="checkbox" id="cActive" ${c.is_active!==false?'checked':''}> Aktif</label>
+   <button class="btn btnP" id="cSave">Simpan</button>`);
+  $('#cSave').addEventListener('click', async ()=>{
+    const row = { name:$('#cName').value.trim(), slug:($('#cSlug').value.trim()||$('#cName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')), sort_order:Number($('#cSort').value)||0, description:$('#cDesc').value.trim(), is_active:$('#cActive').checked };
+    if(!row.name||!row.slug) return toast('Nama dan slug wajib.', true);
+    $('#cSave').disabled = true;
+    const q = c.id ? sb.from('categories').update(row).eq('id', c.id) : sb.from('categories').insert(row);
+    const {error} = await q;
+    $('#cSave').disabled = false;
+    if(error) return toast(error.message, true);
+    await loadDB(); renderCats(); renderItems(); closeModal(); toast('Kategori disimpan.');
+  });
+}
+$('#catAdd').addEventListener('click', ()=>catForm(null));
+$('#catBody').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit-cat]');
+  if(ed) return catForm(DB.cats.find(x=>x.id===ed.dataset.editCat));
+  const dl = e.target.closest('[data-del-cat]');
+  if(dl) armDelete(dl, async ()=>{
+    const {error} = await sb.from('categories').delete().eq('id', dl.dataset.delCat);
+    if(error) return toast(error.message + ' (pindahkan itemnya dulu)', true);
+    await loadDB(); renderCats(); renderItems(); toast('Kategori dihapus.');
+  });
+});
+
+/* ---- portofolio ---- */
+function renderPorto(){
+  $('#pfBody').innerHTML = DB.porto.map(p=>`<tr>
+   <td><b>${esc(p.title)}</b></td>
+   <td><a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">${esc((p.url||'').replace(/^https?:\/\//,'').slice(0,34))}</a></td>
+   <td>${p.sort_order}</td>
+   <td><span class="stBadge ${p.is_active?'sSelesai':'sDibatalkan'}">${p.is_active?'Tampil':'Disembunyikan'}</span></td>
+   <td><button class="btn btnG btnSm" data-edit-pf="${p.id}"><svg class="ico icS"><use href="#i-pencil"/></svg>Edit</button>
+       <button class="btn btnD btnSm" data-del-pf="${p.id}"><svg class="ico icS"><use href="#i-trash"/></svg>Hapus</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada portofolio.</td></tr>';
+}
+function pfForm(p){
+  p = p || {};
+  modal(`<div class="mdT">${p.id?'Edit':'Tambah'} Portofolio</div>
+   <div class="fld"><label>Judul</label><input class="fIn" id="pTitle" value="${esc(p.title||'')}"></div>
+   <div class="fld"><label>URL web</label><input class="fIn" id="pUrl" value="${esc(p.url||'')}" placeholder="https://…"></div>
+   <div class="fld"><label>Deskripsi</label><textarea class="fIn" id="pDesc">${esc(p.description||'')}</textarea></div>
+   <div class="grid2">
+    <div class="fld"><label>URL gambar (opsional)</label><input class="fIn" id="pImg" value="${esc(p.image_url||'')}"></div>
+    <div class="fld"><label>Urutan</label><input class="fIn" id="pSort" type="number" value="${p.sort_order??0}"></div>
+   </div>
+   <div class="fld"><label>Tag (pisahkan koma)</label><input class="fIn" id="pTags" value="${esc((p.tags||[]).join(', '))}"></div>
+   <label class="ckRow" style="margin-bottom:16px"><input type="checkbox" id="pActive" ${p.is_active!==false?'checked':''}> Tampilkan di situs</label>
+   <button class="btn btnP" id="pSave">Simpan</button>`);
+  $('#pSave').addEventListener('click', async ()=>{
+    const row = { title:$('#pTitle').value.trim(), url:$('#pUrl').value.trim(), description:$('#pDesc').value.trim(), image_url:$('#pImg').value.trim()||null, sort_order:Number($('#pSort').value)||0, tags:$('#pTags').value.split(',').map(t=>t.trim()).filter(Boolean), is_active:$('#pActive').checked };
+    if(!row.title||!row.url) return toast('Judul dan URL wajib.', true);
+    $('#pSave').disabled = true;
+    const q = p.id ? sb.from('portfolio').update(row).eq('id', p.id) : sb.from('portfolio').insert(row);
+    const {error} = await q;
+    $('#pSave').disabled = false;
+    if(error) return toast(error.message, true);
+    await loadDB(); renderPorto(); renderDash(); closeModal(); toast('Portofolio disimpan.');
+  });
+}
+$('#pfAdd').addEventListener('click', ()=>pfForm(null));
+$('#pfBody').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit-pf]');
+  if(ed) return pfForm(DB.porto.find(x=>x.id===ed.dataset.editPf));
+  const dl = e.target.closest('[data-del-pf]');
+  if(dl) armDelete(dl, async ()=>{
+    const {error} = await sb.from('portfolio').delete().eq('id', dl.dataset.delPf);
+    if(error) return toast(error.message, true);
+    await loadDB(); renderPorto(); renderDash(); toast('Portofolio dihapus.');
+  });
+});
+
+/* ---- pengumuman ---- */
+function renderAnn(){
+  $('#annBody').innerHTML = DB.ann.map(a=>`<tr>
+   <td><b>${esc(a.title||'(tanpa judul)')}</b><div style="font-size:12px;color:var(--mut)">${esc((a.message||'').slice(0,80))}</div></td>
+   <td><span class="stBadge ${a.type==='promo'?'sDihubungi':a.type==='warning'?'sRevisi':'sBaru'}">${esc(a.type)}</span></td>
+   <td><span class="stBadge ${a.is_active?'sSelesai':'sDibatalkan'}">${a.is_active?'Tampil':'Mati'}</span></td>
+   <td><button class="btn btnG btnSm" data-edit-ann="${a.id}"><svg class="ico icS"><use href="#i-pencil"/></svg>Edit</button>
+       <button class="btn btnD btnSm" data-del-ann="${a.id}"><svg class="ico icS"><use href="#i-trash"/></svg>Hapus</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Belum ada pengumuman.</td></tr>';
+}
+function annForm(a){
+  a = a || {};
+  modal(`<div class="mdT">${a.id?'Edit':'Tambah'} Pengumuman</div>
+   <div class="fld"><label>Judul (opsional)</label><input class="fIn" id="aTitle" value="${esc(a.title||'')}"></div>
+   <div class="fld"><label>Pesan</label><textarea class="fIn" id="aMsg">${esc(a.message||'')}</textarea></div>
+   <div class="fld"><label>Tipe</label><select class="fIn" id="aType"><option value="info" ${a.type==='info'?'selected':''}>Info</option><option value="promo" ${a.type==='promo'?'selected':''}>Promo</option><option value="warning" ${a.type==='warning'?'selected':''}>Peringatan</option></select></div>
+   <label class="ckRow" style="margin-bottom:16px"><input type="checkbox" id="aActive" ${a.is_active!==false?'checked':''}> Tampilkan</label>
+   <button class="btn btnP" id="aSave">Simpan</button>`);
+  $('#aSave').addEventListener('click', async ()=>{
+    const row = { title:$('#aTitle').value.trim(), message:$('#aMsg').value.trim(), type:$('#aType').value, is_active:$('#aActive').checked };
+    if(!row.message) return toast('Pesan wajib diisi.', true);
+    $('#aSave').disabled = true;
+    const q = a.id ? sb.from('announcements').update(row).eq('id', a.id) : sb.from('announcements').insert(row);
+    const {error} = await q;
+    $('#aSave').disabled = false;
+    if(error) return toast(error.message, true);
+    await loadDB(); renderAnn(); closeModal(); toast('Pengumuman disimpan.');
+  });
+}
+$('#annAdd').addEventListener('click', ()=>annForm(null));
+$('#annBody').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit-ann]');
+  if(ed) return annForm(DB.ann.find(x=>x.id===ed.dataset.editAnn));
+  const dl = e.target.closest('[data-del-ann]');
+  if(dl) armDelete(dl, async ()=>{
+    const {error} = await sb.from('announcements').delete().eq('id', dl.dataset.delAnn);
+    if(error) return toast(error.message, true);
+    await loadDB(); renderAnn(); toast('Pengumuman dihapus.');
+  });
+});
+
+/* ---- pengaturan ---- */
+function renderSettings(){
+  $('#s_tagline').value = DB.settings.site_tagline||'';
+  $('#s_wa').value = DB.settings.wa_number||'';
+  $('#s_apk').value = DB.settings.apk_url||'';
+  $('#s_adminmail').value = DB.settings.admin_email||'';
+  $('#s_footer').value = DB.settings.footer_note||'';
+}
+$('#setSave').addEventListener('click', async ()=>{
+  const rows = [
+    { key:'site_tagline', value:$('#s_tagline').value.trim() },
+    { key:'wa_number', value:$('#s_wa').value.trim() },
+    { key:'apk_url', value:$('#s_apk').value.trim() },
+    { key:'admin_email', value:$('#s_adminmail').value.trim() },
+    { key:'footer_note', value:$('#s_footer').value.trim() }
+  ];
+  $('#setSave').disabled = true;
+  const {error} = await sb.from('settings').upsert(rows);
+  $('#setSave').disabled = false;
+  if(error) return toast(error.message, true);
+  await loadDB(); toast('Pengaturan disimpan.');
+});
+
+boot();
+</script>
+</body>
+</html>
