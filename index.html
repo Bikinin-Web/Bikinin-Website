@@ -573,7 +573,7 @@ textarea.fIn{min-height:150px;resize:vertical}
    <button class="btn btnG btnSm" id="apkFoot"><svg class="ico icS"><use href="#i-down"/></svg>Unduh Aplikasi Android</button>
   </div>
   <div><h4>Navigasi</h4><a href="#rakit">Belanja Fitur</a><a href="#cara">Cara Kerja</a><a href="#porto">Portofolio</a><a href="#faq">FAQ</a></div>
-  <div><h4>Bantuan</h4><button class="ftWa">Chat WhatsApp</button><a href="#faq">Pertanyaan Umum</a><button id="ftOrders">Pesanan Saya</button></div>
+  <div><h4>Bantuan</h4><button class="ftWa">Chat WhatsApp</button><a href="#faq">Pertanyaan Umum</a><button id="ftOrders">Pesanan Saya</button><a href="portal.html">Portal Klien (masuk)</a></div>
   <div><h4>Informasi</h4><a href="#faq">Kualitas sesuai harga</a><a href="#faq">Kebijakan revisi</a><a href="admin.html" rel="nofollow">Panel Admin</a></div>
  </div>
  <div class="wrap ftBar"><span id="ftCopy">© 2026 Bikinin Website</span><span>Dibuat dengan teliti di Indonesia</span></div>
@@ -608,6 +608,7 @@ textarea.fIn{min-height:150px;resize:vertical}
  <div class="orderCode" id="okCode">BW-000000-000</div>
  <div class="mdS" id="okInfo" style="margin-bottom:14px"></div>
  <button class="btn btnP" id="okWa" style="width:100%"><svg class="ico icS"><use href="#i-msg"/></svg>Lanjut Chat WhatsApp</button>
+ <a class="btn btnG" id="okPortal" href="portal.html" style="width:100%;margin-top:10px;justify-content:center;display:none"><svg class="ico icS"><use href="#i-file"/></svg>Pantau Progres di Portal Klien</a>
 </div></div>
 
 <!-- MODAL PESANAN SAYA -->
@@ -871,6 +872,20 @@ $('#submitBtn').addEventListener('click', async ()=>{
     $('#okCode').textContent = res.orderId;
     $('#okInfo').textContent = state.mode==='rakit' ? ('Total ' + rp(res.total) + ' — pembayaran disepakati via WA.') : 'Harga akan disepakati lewat WhatsApp setelah kami membaca ceritamu.';
     closeOv(); $('#okOv').classList.add('on');
+    /* PELACAKAN KLIEN: buat jejak otomatis di tabel order_tracks */
+    sb.from('order_tracks').insert({
+      order_id: res.orderId,
+      user_id: state.session?.user?.id || null,
+      email: email,
+      site_name: nama,
+      current_stage: 'brief',
+      checklist: [],
+      features_summary: state.mode==='rakit'
+        ? selectedItems().map(it=>it.name + (state.notes[it.id] ? ' ('+state.notes[it.id]+')' : '')).join('; ')
+        : 'Mode Cerita: ' + ($('#storyTxt').value.trim().slice(0,200) || '(kosong)')
+    }).then(()=>{}).catch(()=>{});
+    /* Tombol portal muncul hanya kalau pemesan login */
+    if(state.session) $('#okPortal').style.display = 'inline-flex';
     state.sel = {}; state.notes = {}; renderItems(); renderReceipt();
   }catch(e){ toast(e.message, true); }
   btn.disabled = false; $('#submitTxt').textContent = state.mode==='rakit' ? 'Kirim Pesanan' : 'Kirim Cerita';
