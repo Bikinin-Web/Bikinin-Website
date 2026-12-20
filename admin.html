@@ -229,7 +229,7 @@ const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;'
 const rp = n => 'Rp ' + Math.round(Number(n)||0).toLocaleString('id-ID');
 const gasPost = p => fetch(CONFIG.GAS_URL, { method:'POST', body: JSON.stringify(p) }).then(r => r.json());
 function toast(m, err){ const t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=m; $('#toastBox').appendChild(t); setTimeout(()=>t.remove(),3400); }
-const ICONS = ['box','layout','drop','type','layers','image','zap','moon','home','user','tag','file','message','pencil','mail','map','eye','star','clock','megaphone','search','shield','lock','grid','database','link','send','external','share','chart','globe','refresh'];
+const ICONS = ['box','layout','drop','type','layers','image','zap','moon','home','user','tag','file','msg','pencil','mail','map','eye','star','clock','mega','search','shield','lock','grid','database','link','send','ext','share','chart','globe','refresh','bag','down','arr','info','sliders','spark'];
 function modal(html){ $('#modalBody').innerHTML = html; $('#ov').classList.add('on'); }
 function closeModal(){ $('#ov').classList.remove('on'); }
 $('#ov').addEventListener('click', e => { if(e.target.id==='ov') closeModal(); });
