@@ -592,12 +592,14 @@ const CHECKLIST_TEMPLATE = [
 ];
 let TR = { tracks:[], briefs:[], revs:[] };
 async function refreshTrackModule(){
-  const [t,b,r] = await Promise.all([
-    sb.from('order_tracks').select('*').order('updated_at',{ascending:false}),
-    sb.from('briefs').select('*').order('created_at',{ascending:false}),
-    sb.from('revisions').select('*').order('created_at',{ascending:false})
-  ]);
-  TR.tracks = t.data||[]; TR.briefs = b.data||[]; TR.revs = r.data||[];
+  try{
+    const [t,b,r] = await Promise.all([
+      sb.from('order_tracks').select('*').order('updated_at',{ascending:false}),
+      sb.from('briefs').select('*').order('created_at',{ascending:false}),
+      sb.from('revisions').select('*').order('created_at',{ascending:false})
+    ]);
+    TR.tracks = t.data||[]; TR.briefs = b.data||[]; TR.revs = r.data||[];
+  }catch(e){ toast('Gagal memuat pelacakan: '+e.message, true); }
   trRenderTracks(); trRenderBriefs(); trRenderRevs();
 }
 $('#trRefresh').addEventListener('click', refreshTrackModule);
@@ -605,9 +607,26 @@ $('#trNew').addEventListener('click', async ()=>{
   const id = $('#trNewOrder').value.trim();
   if(!id) return toast('Isi kode pesanan.', true);
   const o = ORDERS.find(x=>x.orderId===id);
-  const {error} = await sb.from('order_tracks').insert({ order_id:id, email:o?o.email:null, checklist: CHECKLIST_TEMPLATE.map(x=>({g:x.g,label:x.label,done:false})) });
-  if(error) return toast(error.message, true);
-  $('#trNewOrder').value=''; refreshTrackModule(); toast('Pelacakan dibuat.');
+  const existing = TR.tracks.find(x=>x.order_id===id);
+  if(existing){
+    if((existing.checklist||[]).length){
+      toast('Pelacakan kode ini sudah ada. Klik Kelola untuk mengubah.');
+      refreshTrackModule(); return;
+    }
+    const {error} = await sb.from('order_tracks')
+      .update({ checklist: CHECKLIST_TEMPLATE.map(x=>({g:x.g,label:x.label,done:false})) })
+      .eq('order_id', id);
+    if(error) return toast(error.message, true);
+    toast('Checklist standar diisi ke pelacakan yang sudah ada.');
+  } else {
+    const {error} = await sb.from('order_tracks').insert({
+      order_id:id, email:o?o.email:null,
+      checklist: CHECKLIST_TEMPLATE.map(x=>({g:x.g,label:x.label,done:false}))
+    });
+    if(error) return toast(error.message, true);
+    toast('Pelacakan dibuat.');
+  }
+  $('#trNewOrder').value=''; refreshTrackModule();
 });
 function trRenderTracks(){
   $('#trBody').innerHTML = TR.tracks.map(t=>{
