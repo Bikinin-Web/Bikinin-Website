@@ -204,6 +204,17 @@ tr.click:hover{background:#F7FAFF}
      <button class="btn btnP" id="setSave">Simpan Pengaturan</button>
     </div>
    </div>
+   <div class="page" id="pg-track">
+    <div class="pHead"><div><h1>Pelacakan Klien</h1><p>Progres pengerjaan, checklist QC, brief masuk, revisi, dan kesiapan berita acara.</p></div>
+     <button class="btn btnG btnSm" id="trRefresh"><svg class="ico icS"><use href="#i-refresh"/></svg>Muat Ulang</button></div>
+    <div class="toolbar"><input class="fIn" id="trNewOrder" placeholder="Kode pesanan, contoh BW-261220-001" style="max-width:260px">
+     <button class="btn btnP btnSm" id="trNew">Buat Pelacakan</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Kode</th><th>Klien</th><th>Tahap</th><th>Checklist</th><th>BAST</th><th style="width:110px">Aksi</th></tr></thead><tbody id="trBody"></tbody></table></div>
+    <h3 class="disp" style="font-size:15px;margin:26px 0 12px">Formulir Brief Masuk (Lampiran A)</h3>
+    <div class="tableWrap"><table><thead><tr><th>Tanggal</th><th>Klien</th><th>Pesanan</th><th>Jenis web</th><th>Status</th><th style="width:150px">Aksi</th></tr></thead><tbody id="trBriefBody"></tbody></table></div>
+    <h3 class="disp" style="font-size:15px;margin:26px 0 12px">Pengajuan Revisi (Lampiran D)</h3>
+    <div class="tableWrap"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Bagian</th><th>Status</th><th style="width:150px">Aksi</th></tr></thead><tbody id="trRevBody"></tbody></table></div>
+   </div>
   </div>
  </div>
 </div>
@@ -300,7 +311,7 @@ $('#sideNav').addEventListener('click', e => {
 });
 
 /* ================= RENDER ================= */
-function renderAll(){ renderDash(); renderOrders(); renderItems(); renderCats(); renderPorto(); renderAnn(); renderSettings(); }
+function renderAll(){ renderDash(); renderOrders(); renderItems(); renderCats(); renderPorto(); renderAnn(); renderSettings(); refreshTrackModule(); }
 const catName = id => (DB.cats.find(c=>c.id===id)||{}).name || '—';
 function renderDash(){
   $('#kpiRow').innerHTML = [
@@ -562,6 +573,150 @@ $('#setSave').addEventListener('click', async ()=>{
   $('#setSave').disabled = false;
   if(error) return toast(error.message, true);
   await loadDB(); toast('Pengaturan disimpan.');
+});
+
+/* ================= MODUL PELACAKAN KLIEN ================= */
+const STAGES = [['brief','Brief'],['konfirmasi','Konfirmasi'],['materi','Materi'],['pengerjaan','Pengerjaan'],['qc','Pengujian'],['serah_terima','Serah Terima'],['garansi','Garansi'],['selesai','Selesai']];
+const CHECKLIST_TEMPLATE = [
+ {g:'A',label:'Brief dan tujuan website diterima'},{g:'A',label:'Ruang lingkup dan fitur disepakati'},
+ {g:'A',label:'Penawaran dan estimasi waktu disetujui'},{g:'A',label:'Pembayaran awal terverifikasi'},
+ {g:'A',label:'Materi dan akses yang diperlukan tersedia'},
+ {g:'B',label:'Struktur halaman dibuat sesuai brief'},{g:'B',label:'Fitur yang dipesan diimplementasikan'},
+ {g:'B',label:'Materi klien dipasang dan diperiksa'},{g:'B',label:'Perubahan ruang lingkup dikonfirmasi tertulis'},
+ {g:'C',label:'URL publik dapat dibuka'},{g:'C',label:'Tampilan desktop diperiksa'},{g:'C',label:'Tampilan ponsel diperiksa'},
+ {g:'C',label:'Navigasi dan tombol utama diuji'},{g:'C',label:'Formulir/integrasi diuji jika termasuk pesanan'},
+ {g:'C',label:'Informasi kontak dan konten diperiksa'},{g:'C',label:'Kekurangan dicatat dan diselesaikan atau diinformasikan'},
+ {g:'D',label:'Pelunasan diterima sesuai ketentuan'},{g:'D',label:'Daftar fitur selesai disiapkan'},
+ {g:'D',label:'Akses yang termasuk pesanan disiapkan'},{g:'D',label:'Panduan singkat disiapkan bila diperlukan'},
+ {g:'D',label:'Masa revisi dan garansi diinformasikan'},{g:'D',label:'Arsip proyek disimpan'}
+];
+let TR = { tracks:[], briefs:[], revs:[] };
+async function refreshTrackModule(){
+  const [t,b,r] = await Promise.all([
+    sb.from('order_tracks').select('*').order('updated_at',{ascending:false}),
+    sb.from('briefs').select('*').order('created_at',{ascending:false}),
+    sb.from('revisions').select('*').order('created_at',{ascending:false})
+  ]);
+  TR.tracks = t.data||[]; TR.briefs = b.data||[]; TR.revs = r.data||[];
+  trRenderTracks(); trRenderBriefs(); trRenderRevs();
+}
+$('#trRefresh').addEventListener('click', refreshTrackModule);
+$('#trNew').addEventListener('click', async ()=>{
+  const id = $('#trNewOrder').value.trim();
+  if(!id) return toast('Isi kode pesanan.', true);
+  const o = ORDERS.find(x=>x.orderId===id);
+  const {error} = await sb.from('order_tracks').insert({ order_id:id, email:o?o.email:null, checklist: CHECKLIST_TEMPLATE.map(x=>({g:x.g,label:x.label,done:false})) });
+  if(error) return toast(error.message, true);
+  $('#trNewOrder').value=''; refreshTrackModule(); toast('Pelacakan dibuat.');
+});
+function trRenderTracks(){
+  $('#trBody').innerHTML = TR.tracks.map(t=>{
+    const done = (t.checklist||[]).filter(x=>x.done).length, tot = (t.checklist||[]).length;
+    const o = ORDERS.find(x=>x.orderId===t.order_id);
+    return `<tr><td class="mono">${esc(t.order_id)}</td><td>${esc(o?o.nama:(t.email||'-'))}</td>
+    <td><span class="stBadge sDikerjakan">${esc((STAGES.find(s=>s[0]===t.current_stage)||[,'-'])[1])}</span></td>
+    <td class="mono">${done}/${tot}</td><td>${t.bast_ready?'<span class="stBadge sSelesai">Siap</span>':'<span class="stBadge sDibatalkan">Belum</span>'}</td>
+    <td><button class="btn btnG btnSm" data-tr="${esc(t.order_id)}"><svg class="ico icS"><use href="#i-pencil"/></svg>Kelola</button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">Belum ada pelacakan.</td></tr>';
+}
+$('#trBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-tr]'); if(!b) return;
+  const t = TR.tracks.find(x=>x.order_id===b.dataset.tr); if(!t) return;
+  const ck = Array.isArray(t.checklist)&&t.checklist.length ? t.checklist : CHECKLIST_TEMPLATE.map(x=>({g:x.g,label:x.label,done:false}));
+  const groups = {}; ck.forEach((it,i)=>{ (groups[it.g]=groups[it.g]||[]).push({...it,i}); });
+  modal(`<div class="mdT">Pelacakan ${esc(t.order_id)}</div>
+   <div class="grid2">
+    <div class="fld"><label>Tahap saat ini</label><select class="fIn" id="tStage">${STAGES.map(s=>`<option value="${s[0]}" ${s[0]===t.current_stage?'selected':''}>${s[1]}</option>`).join('')}</select></div>
+    <div class="fld"><label>Platform hosting</label><input class="fIn" id="tHost" value="${esc(t.hosting||'')}"></div>
+   </div>
+   <div class="fld"><label>Nama website</label><input class="fIn" id="tName" value="${esc(t.site_name||'')}"></div>
+   <div class="fld"><label>URL website</label><input class="fIn" id="tUrl" value="${esc(t.site_url||'')}"></div>
+   <div class="grid2">
+    <div class="fld"><label>Akses yang diserahkan</label><input class="fIn" id="tAccess" value="${esc(t.access_info||'')}"></div>
+    <div class="fld"><label>Panduan / dokumentasi</label><input class="fIn" id="tGuide" value="${esc(t.guide_info||'')}"></div>
+   </div>
+   <div class="grid2">
+    <div class="fld"><label>Status GSC</label><input class="fIn" id="tGsc" value="${esc(t.gsc_status||'')}"></div>
+    <div class="fld"><label>Catatan untuk klien</label><input class="fIn" id="tNotes" value="${esc(t.notes||'')}"></div>
+   </div>
+   <div class="fld"><label>Catatan keterbatasan (masuk BAST)</label><input class="fIn" id="tBastNotes" value="${esc(t.bast_notes||'')}"></div>
+   <div class="fld"><label>Checklist pengerjaan & QC (Lampiran B)</label>
+    <div style="border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;max-height:220px;overflow:auto">
+     ${Object.keys(groups).sort().map(g=>`<b style="font-size:12px;display:block;margin:6px 0 2px">Grup ${g}</b>`+groups[g].map(it=>`<label class="ckRow" style="margin:3px 0"><input type="checkbox" data-ck="${it.i}" ${it.done?'checked':''}> ${esc(it.label)}</label>`).join('')).join('')}
+    </div>
+   </div>
+   <label class="ckRow" style="margin:6px 0 14px"><input type="checkbox" id="tBastReady" ${t.bast_ready?'checked':''}> Berita acara (BAST) siap dilihat & dicetak klien</label>
+   <button class="btn btnP" id="tSave">Simpan Pelacakan</button>`);
+  $('#tSave').addEventListener('click', async ()=>{
+    const newCk = ck.map(x=>({...x}));
+    document.querySelectorAll('[data-ck]').forEach(cb=>{ newCk[Number(cb.dataset.ck)].done = cb.checked; });
+    const now = new Date().toISOString();
+    const row = { current_stage:$('#tStage').value, hosting:$('#tHost').value.trim(), site_name:$('#tName').value.trim(),
+      site_url:$('#tUrl').value.trim(), access_info:$('#tAccess').value.trim(), guide_info:$('#tGuide').value.trim(),
+      gsc_status:$('#tGsc').value.trim(), notes:$('#tNotes').value.trim(), bast_notes:$('#tBastNotes').value.trim(),
+      checklist:newCk, bast_ready:$('#tBastReady').checked };
+    if($('#tBastReady').checked && !t.handover_date){ row.handover_date = now; row.warranty_end = new Date(Date.now()+7*864e5).toISOString(); }
+    $('#tSave').disabled = true;
+    const {error} = await sb.from('order_tracks').update(row).eq('order_id', t.order_id);
+    $('#tSave').disabled = false;
+    if(error) return toast(error.message, true);
+    closeModal(); refreshTrackModule(); toast('Pelacakan disimpan.');
+  });
+});
+function trRenderBriefs(){
+  $('#trBriefBody').innerHTML = TR.briefs.map(b=>`<tr><td>${new Date(b.created_at).toLocaleDateString('id-ID')}</td>
+   <td><b>${esc(b.client_name)}</b><div style="font-size:11.5px;color:var(--mut)">${esc(b.email||'')}</div></td>
+   <td class="mono">${esc(b.order_id||'-')}</td><td>${esc(b.website_type||'-')}</td>
+   <td><span class="stBadge ${b.status==='approved'?'sSelesai':b.status==='reviewed'?'sDihubungi':'sBaru'}">${esc(b.status)}</span></td>
+   <td><button class="btn btnG btnSm" data-br="${b.id}">Lihat</button>
+       <button class="btn btnG btnSm" data-brst="${b.id}">Status</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Belum ada brief masuk.</td></tr>';
+}
+$('#trBriefBody').addEventListener('click', async e => {
+  const v = e.target.closest('[data-br]');
+  if(v){ const b = TR.briefs.find(x=>x.id===v.dataset.br);
+    modal(`<div class="mdT">Brief — ${esc(b.client_name)}</div><div class="kv">
+     <div><b>Kode pesanan</b><span>${esc(b.order_id||'(konsultasi awal)')}</span></div>
+     <div><b>Kontak</b><span>${esc(b.contact_name||'-')} · ${esc(b.whatsapp||'-')} · ${esc(b.email||'-')}</span></div>
+     <div><b>Jenis website</b><span>${esc(b.website_type||'-')}</span></div>
+     <div><b>Tujuan</b><span>${esc(b.purpose||'-')}</span></div>
+     <div><b>Target pengunjung</b><span>${esc(b.target_audience||'-')}</span></div>
+     <div><b>Halaman</b><span>${esc(b.pages_needed||'-')}</span></div>
+     <div><b>Fitur</b><span>${esc(b.features_needed||'-')}</span></div>
+     <div><b>Materi</b><span>${esc(b.materials||'-')}</span></div>
+     <div><b>Referensi</b><span>${esc(b.reference_url||'-')}</span></div>
+     <div><b>Hosting</b><span>${esc(b.hosting_choice||'-')}</span></div>
+     <div><b>GSC</b><span>${esc(b.gsc_needed||'-')}</span></div>
+     <div><b>Catatan</b><span>${esc(b.notes||'-')}</span></div></div>`);
+    return; }
+  const s = e.target.closest('[data-brst]');
+  if(s){ const b = TR.briefs.find(x=>x.id===s.dataset.brst);
+    const next = b.status==='submitted'?'reviewed':b.status==='reviewed'?'approved':'submitted';
+    await sb.from('briefs').update({status:next}).eq('id', b.id);
+    refreshTrackModule(); toast('Status brief: '+next); }
+});
+function trRenderRevs(){
+  $('#trRevBody').innerHTML = TR.revs.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString('id-ID')}</td>
+   <td class="mono">${esc(r.order_id)}</td><td>${esc(r.page_section)}<div style="font-size:11.5px;color:var(--mut)">${esc(r.requested_change).slice(0,60)}</div></td>
+   <td><span class="stBadge ${r.status==='selesai'?'sSelesai':r.status==='ditolak'?'sDibatalkan':r.status==='diajukan'?'sBaru':'sDihubungi'}">${esc(r.status)}</span></td>
+   <td><button class="btn btnG btnSm" data-rv="${r.id}">Proses</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Belum ada pengajuan revisi.</td></tr>';
+}
+$('#trRevBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-rv]'); if(!b) return;
+  const r = TR.revs.find(x=>x.id===b.dataset.rv);
+  modal(`<div class="mdT">Revisi ${esc(r.order_id)}</div><div class="kv">
+    <div><b>Bagian</b><span>${esc(r.page_section)}</span></div>
+    <div><b>Kondisi saat ini</b><span>${esc(r.current_condition)}</span></div>
+    <div><b>Diminta</b><span>${esc(r.requested_change)}</span></div>
+    <div><b>Alasan</b><span>${esc(r.reason||'-')}</span></div>
+    <div><b>Bukti</b><span>${esc(r.evidence||'-')}</span></div></div>
+   <div class="fld" style="margin-top:12px"><label>Status</label><select class="fIn" id="rvSt">${['diajukan','disetujui','dikerjakan','selesai','ditolak','berbayar'].map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></div>
+   <div class="fld"><label>Catatan untuk klien</label><input class="fIn" id="rvNote" value="${esc(r.admin_note||'')}"></div>
+   <button class="btn btnP" id="rvSave">Simpan</button>`);
+  $('#rvSave').addEventListener('click', async ()=>{
+    const {error} = await sb.from('revisions').update({status:$('#rvSt').value, admin_note:$('#rvNote').value.trim()}).eq('id', r.id);
+    if(error) return toast(error.message, true);
+    closeModal(); refreshTrackModule(); toast('Status revisi disimpan.');
+  });
 });
 
 boot();
