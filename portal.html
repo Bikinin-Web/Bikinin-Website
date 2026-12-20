@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal Klien — Bikinin Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F8FF;--ink:#0C1B3A;--mut:#5A6B8C;--line:#DCE6F7;--blue:#1E5EF3;--blue-d:#1348C4;--navy:#0A1E46;--sky:#EAF1FF;--grn:#0F7B4D;--red:#C2333B;--amb:#B45309}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14.5px;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icS{width:15px;height:15px}
+.disp{font-family:'Sora',sans-serif}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;transition:.18s;white-space:nowrap}
+.btnP{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(30,94,243,.25)}
+.btnP:hover{background:var(--blue-d)}
+.btnG{border:1.5px solid var(--line);background:#fff}
+.btnG:hover{border-color:var(--blue);color:var(--blue)}
+.btnSm{padding:8px 13px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gateCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;width:min(400px,100%);box-shadow:0 20px 50px rgba(12,27,58,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Sora';font-weight:800;font-size:18px}
+.logoB{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.logo em{font-style:normal;color:var(--blue)}
+.fld{margin-bottom:12px}
+.fld label{font-size:12.5px;font-weight:800;display:block;margin-bottom:6px}
+.fIn{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;background:#fff;transition:.16s}
+.fIn:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,94,243,.12)}
+textarea.fIn{min-height:84px;resize:vertical}
+.app{display:none}
+.app.on{display:block}
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);height:62px;display:flex;align-items:center;gap:14px;padding:0 22px}
+.pill{font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--sky);color:var(--blue-d);padding:4px 11px;border-radius:99px}
+.topbar .right{margin-left:auto;display:flex;gap:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:10px 22px}
+.tabs button{padding:10px 16px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff}
+.main{max-width:960px;margin:0 auto;padding:26px 22px 70px}
+.ppage{display:none}
+.ppage.on{display:block}
+.h1{font-family:'Sora';font-size:21px;margin-bottom:6px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.oHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.oCode{font-family:'Sora';font-weight:800;font-size:16px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:99px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.stp{font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;background:#F1F4FA;color:var(--mut)}
+.stp.done{background:#E7F6EE;color:var(--grn)}
+.stp.now{background:var(--blue);color:#fff;box-shadow:0 4px 10px rgba(30,94,243,.3)}
+.grp{border:1.5px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden}
+.grpH{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#FBFDFF;font-weight:800;font-size:13px;cursor:pointer}
+.grpB{display:none;padding:8px 14px 12px}
+.grp.on .grpB{display:block}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13.3px;color:var(--mut)}
+.ck .ico{width:16px;height:16px;margin-top:2px;color:#C4D2EA}
+.ck.done{color:var(--ink)}
+.ck.done .ico{color:var(--grn)}
+.kv{display:grid;gap:8px;font-size:13.5px;margin:10px 0}
+.kv div{display:flex;gap:10px}
+.kv b{min-width:150px;color:var(--mut);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.listRow{border:1.5px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:9px;font-size:13.3px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:12px}
+.toastBox{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:grid;gap:8px;width:min(420px,92vw)}
+.toast{background:var(--navy);color:#fff;border-radius:11px;padding:13px 18px;font-size:13.5px;font-weight:600;box-shadow:0 12px 30px rgba(10,30,70,.35)}
+.toast.err{background:var(--red)}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.kv b{min-width:110px}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 2.5h12V21l-2-1.5-2 1.5-2-1.5L10 21l-2-1.5L6 21V2.5z"/><path d="M9.5 8h5M9.5 12h5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l4.5 4.5L19.5 6.5"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9.5 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3.5M16.5 17l5-5-5-5M21.5 12h-11"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4L11 13M9 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3h7l4 4v14h-11V3zM13.5 3v4h4M9.5 12h5M9.5 16h5"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 14.5a2 2 0 0 1-2 2H8l-4.5 3.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2v9z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9.5H6V11zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9v11.5h4.7v-6h3.6v6h4.7V9"/></symbol>
+</svg>
+
+<div class="gate" id="gate">
+ <div class="gateCard">
+  <div class="logo"><span class="logoB"><svg class="ico"><use href="#i-logo"/></svg></span>Bikinin<em>Website</em></div>
+  <p style="color:var(--mut);font-size:13.5px;margin:6px 0 20px">Portal klien: pantau progres, cetak berita acara, ajukan revisi, dan baca SOP layanan. Belum punya akun? Daftar lewat <a href="index.html" style="color:var(--blue);font-weight:700">situs utama</a>.</p>
+  <div class="fld"><label>Email</label><input class="fIn" id="gEmail" type="email"></div>
+  <div class="fld"><label>Kata Sandi</label><input class="fIn" id="gPass" type="password"></div>
+  <button class="btn btnP" id="gGo" style="width:100%;justify-content:center;margin-top:6px"><svg class="ico icS"><use href="#i-lock"/></svg>Masuk Portal</button>
+ </div>
+</div>
+
+<div class="app" id="app">
+ <div class="topbar">
+  <div class="logo"><span class="logoB"><svg class="ico"><use href="#i-logo"/></svg></span>Bikinin<em>Website</em></div>
+  <span class="pill">PORTAL KLIEN</span>
+  <div class="right">
+   <a class="btn btnG btnSm" href="index.html"><svg class="ico icS"><use href="#i-home"/></svg>Situs Utama</a>
+   <button class="btn btnG btnSm" id="pLogout"><svg class="ico icS"><use href="#i-out"/></svg>Keluar</button>
+  </div>
+ </div>
+ <div class="tabs" id="tabs">
+  <button class="on" data-pt="progres">Progres Pesanan</button>
+  <button data-pt="brief">Formulir Brief (Lamp. A)</button>
+  <button data-pt="revisi">Pengajuan Revisi (Lamp. D)</button>
+  <button data-pt="sop">SOP & Dokumen</button>
+ </div>
+ <div class="main">
+
+  <div class="ppage on" id="pt-progres">
+   <div class="h1">Progres Pesanan Anda</div>
+   <div class="sub">Tahapan pengerjaan, checklist pengendalian mutu, dan berita acara serah terima per pesanan.</div>
+   <div id="orderWrap"><div class="empty">Memuat data pesanan…</div></div>
+  </div>
+
+  <div class="ppage" id="pt-brief">
+   <div class="h1">Formulir Brief / Pemesanan</div>
+   <div class="sub">Isian sesuai Lampiran A SOP. Brief membantu kami memahami kebutuhan sebelum dan selama pengerjaan.</div>
+   <div class="card">
+    <div class="grid2">
+     <div class="fld"><label>Terkait kode pesanan (opsional)</label><select class="fIn" id="bOrder"><option value="">Belum ada pesanan / konsultasi awal</option></select></div>
+     <div class="fld"><label>Nama klien / instansi *</label><input class="fIn" id="bClient"></div>
+    </div>
+    <div class="grid2">
+     <div class="fld"><label>Nama kontak</label><input class="fIn" id="bContact"></div>
+     <div class="fld"><label>Nomor WhatsApp</label><input class="fIn" id="bWa"></div>
+    </div>
+    <div class="grid2">
+     <div class="fld"><label>Email</label><input class="fIn" id="bEmail"></div>
+     <div class="fld"><label>Jenis website</label><input class="fIn" id="bType" placeholder="Profil usaha / toko / sekolah / lainnya"></div>
+    </div>
+    <div class="fld"><label>Tujuan website</label><textarea class="fIn" id="bPurpose"></textarea></div>
+    <div class="grid2">
+     <div class="fld"><label>Target pengunjung</label><input class="fIn" id="bTarget"></div>
+     <div class="fld"><label>Referensi website</label><input class="fIn" id="bRef"></div>
+    </div>
+    <div class="fld"><label>Halaman yang dibutuhkan</label><textarea class="fIn" id="bPages"></textarea></div>
+    <div class="fld"><label>Fitur yang dibutuhkan</label><textarea class="fIn" id="bFeat"></textarea></div>
+    <div class="grid2">
+     <div class="fld"><label>Materi yang tersedia</label><input class="fIn" id="bMat" placeholder="Logo / foto / teks / katalog"></div>
+     <div class="fld"><label>Hosting pilihan</label><select class="fIn" id="bHost"><option>GitHub Pages</option><option>Netlify</option><option>Google Sites</option><option>Konsultasi</option></select></div>
+    </div>
+    <div class="grid2">
+     <div class="fld"><label>Kebutuhan Google Search Console</label><select class="fIn" id="bGsc"><option>Tidak</option><option>Ya</option><option>Konsultasi</option></select></div>
+     <div class="fld"><label>Catatan tambahan</label><input class="fIn" id="bNotes"></div>
+    </div>
+    <button class="btn btnP" id="bSend">Kirim Brief</button>
+   </div>
+   <div class="h1" style="font-size:16px;margin:18px 0 10px">Brief yang pernah saya kirim</div>
+   <div id="briefList"></div>
+  </div>
+
+  <div class="ppage" id="pt-revisi">
+   <div class="h1">Formulir Pengajuan Revisi</div>
+   <div class="sub">Sesuai Lampiran D SOP: 1 kali revisi gratis dalam 3 hari setelah serah terima; di luar itu dinilai sebagai pekerjaan tambahan.</div>
+   <div class="card">
+    <div class="fld"><label>Kode pesanan *</label><select class="fIn" id="rOrder"></select></div>
+    <div class="fld"><label>Halaman / bagian yang direvisi *</label><input class="fIn" id="rSection" placeholder="Contoh: halaman beranda, bagian galeri"></div>
+    <div class="fld"><label>Kondisi saat ini *</label><textarea class="fIn" id="rCurrent"></textarea></div>
+    <div class="fld"><label>Perubahan yang diminta *</label><textarea class="fIn" id="rChange"></textarea></div>
+    <div class="grid2">
+     <div class="fld"><label>Alasan / keterangan</label><input class="fIn" id="rReason"></div>
+     <div class="fld"><label>Lampiran bukti (tautan/screenshot)</label><input class="fIn" id="rEvidence"></div>
+    </div>
+    <button class="btn btnP" id="rSend">Ajukan Revisi</button>
+   </div>
+   <div class="h1" style="font-size:16px;margin:18px 0 10px">Riwayat pengajuan saya</div>
+   <div id="revList"></div>
+  </div>
+
+  <div class="ppage" id="pt-sop">
+   <div class="h1">SOP & Dokumen Layanan</div>
+   <div class="sub">Standar Operasional Prosedur versi 2.0 beserta lampiran resminya.</div>
+   <div class="card">
+    <b class="disp" style="font-size:15px">SOP-BW-001 v2.0 — Layanan Pembuatan Website</b>
+    <p style="font-size:13.5px;color:var(--mut);margin:8px 0 14px">Berisi ketentuan umum, ruang lingkup, harga dan pembayaran, pengerjaan, pengujian, revisi, serah terima, garansi, pembatalan, pengelolaan data, dan pengarsipan.</p>
+    <a class="btn btnP" href="sop.html" target="_blank"><svg class="ico icS"><use href="#i-file"/></svg>Buka Dokumen SOP</a>
+   </div>
+   <div class="card">
+    <b class="disp" style="font-size:15px">Hak dasar Anda pada setiap pesanan</b>
+    <ul style="margin:10px 0 0 18px;font-size:13.5px;color:var(--mut);display:grid;gap:6px">
+     <li>Website diselesaikan sesuai spesifikasi yang disetujui.</li>
+     <li>URL publik setelah publikasi berhasil.</li>
+     <li>Tampilan responsif sesuai ruang lingkup.</li>
+     <li>Pengujian fungsi utama sebelum serah terima.</li>
+     <li>Panduan penggunaan dasar dan daftar fitur yang diselesaikan.</li>
+     <li>Informasi tertulis mengenai revisi, garansi, dan batas layanan.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <b class="disp" style="font-size:15px">Dokumen per pesanan</b>
+    <div class="kv">
+     <div><b>Lampiran A</b><span>Formulir brief — tersedia di tab Formulir Brief.</span></div>
+     <div><b>Lampiran B</b><span>Checklist pengerjaan & QC — tampil di kartu progres pesanan.</span></div>
+     <div><b>Lampiran C</b><span>Berita acara serah terima — tombol cetak muncul bila BAST sudah disiapkan tim.</span></div>
+     <div><b>Lampiran D</b><span>Formulir revisi — tersedia di tab Pengajuan Revisi.</span></div>
+    </div>
+   </div>
+  </div>
+
+ </div>
+</div>
+<div class="toastBox" id="toastBox"></div>
+
+<script>
+const CONFIG = {
+  SUPABASE_URL: "https://weuvfjcafpvzwmseywmp.supabase.co",      // ganti, samakan dengan index.html
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndldXZmamNhZnB2endtc2V5d21wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTgyOTMsImV4cCI6MjExMzI5NDI5M30.4om_EGau4lpLa49FXBlljEJykCMyKmerPtBDKk_uGxg",                  // ganti
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwyXtbFZi-8Ks4UiN1ryUN-KFRRgXI1vs12QxfrzlzrZAWk86CyPJ3KG3DMoGfS-WU/exec" // ganti
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp ' + Math.round(Number(n)||0).toLocaleString('id-ID');
+const fmtD = x => x ? new Date(x).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '-';
+const gasPost = p => fetch(CONFIG.GAS_URL, { method:'POST', body: JSON.stringify(p) }).then(r => r.json());
+function toast(m, err){ const t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=m; $('#toastBox').appendChild(t); setTimeout(()=>t.remove(),3400); }
+const STAGES = [['brief','Brief'],['konfirmasi','Konfirmasi'],['materi','Materi'],['pengerjaan','Pengerjaan'],['qc','Pengujian'],['serah_terima','Serah Terima'],['garansi','Garansi'],['selesai','Selesai']];
+const ST_COLOR = {diajukan:['#EAF1FF','#1348C4'],disetujui:['#E7F6EE','#0F7B4D'],dikerjakan:['#FFF6E6','#B45309'],selesai:['#E7F6EE','#0F7B4D'],ditolak:['#F1F3F8','#5A6B8C'],berbayar:['#FFF6E6','#B45309'],submitted:['#EAF1FF','#1348C4'],reviewed:['#FFF6E6','#B45309'],approved:['#E7F6EE','#0F7B4D']};
+const badge = s => `<span class="badge" style="background:${(ST_COLOR[s]||['#F1F3F8','#5A6B8C'])[0]};color:${(ST_COLOR[s]||['#F1F3F8','#5A6B8C'])[1]}">${esc(s)}</span>`;
+const state = { session:null, orders:[], tracks:{}, briefs:[], revs:[] };
+
+/* ---------- gerbang ---------- */
+$('#gGo').addEventListener('click', async ()=>{
+  const email = $('#gEmail').value.trim(), pass = $('#gPass').value;
+  if(!email||!pass) return toast('Isi email dan kata sandi.', true);
+  $('#gGo').disabled = true;
+  const {data,error} = await sb.auth.signInWithPassword({ email, password: pass });
+  $('#gGo').disabled = false;
+  if(error) return toast(error.message, true);
+  enterPortal(data.session);
+});
+$('#pLogout').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+async function boot(){ const {data:{session}} = await sb.auth.getSession(); if(session) enterPortal(session); }
+sb.auth.onAuthStateChange((e,s)=>{ if(s && !state.session) enterPortal(s); });
+
+async function enterPortal(session){
+  state.session = session;
+  $('#gate').style.display='none'; $('#app').classList.add('on');
+  try{
+    const res = await gasPost({ action:'myOrders', email: session.user.email, userId: session.user.id });
+    state.orders = res.orders || [];
+  }catch(e){ state.orders = []; }
+  const ids = state.orders.map(o=>o.orderId);
+  if(ids.length){
+    const t = await sb.from('order_tracks').select('*').in('order_id', ids);
+    state.tracks = Object.fromEntries((t.data||[]).map(x=>[x.order_id,x]));
+  }
+  const [b,r] = await Promise.all([
+    sb.from('briefs').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false}),
+    sb.from('revisions').select('*').eq('user_id', session.user.id).order('created_at',{ascending:false})
+  ]);
+  state.briefs = b.data||[]; state.revs = r.data||[];
+  renderOrders(); renderBriefs(); renderRevs(); fillSelects();
+}
+
+/* ---------- tab ---------- */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-pt]'); if(!b) return;
+  $$('#tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  $$('.ppage').forEach(p=>p.classList.remove('on')); $('#pt-'+b.dataset.pt).classList.add('on');
+});
+
+/* ---------- progres ---------- */
+function renderOrders(){
+  const wrap = $('#orderWrap');
+  if(!state.orders.length){ wrap.innerHTML = '<div class="empty">Belum ada pesanan pada akun ini. Pesan lewat situs utama, lalu progresnya tampil di sini.</div>'; return; }
+  wrap.innerHTML = state.orders.map(o => {
+    const t = state.tracks[o.orderId];
+    const idx = t ? STAGES.findIndex(s=>s[0]===t.current_stage) : -1;
+    const steps = STAGES.map((s,i)=>`<span class="stp ${idx>-1 && i<idx?'done':''} ${idx===i?'now':''}">${s[1]}</span>`).join('');
+    const ck = (t && Array.isArray(t.checklist) && t.checklist.length) ? renderChecklist(t.checklist) :
+      '<div class="empty" style="padding:16px">Checklist pengerjaan akan disiapkan tim setelah pesanan dikonfirmasi.</div>';
+    const bast = (t && t.bast_ready)
+      ? `<button class="btn btnP btnSm" data-bast="${esc(o.orderId)}"><svg class="ico icS"><use href="#i-print"/></svg>Lihat & Cetak Berita Acara</button>`
+      : `<span style="font-size:12.5px;color:var(--mut)">Berita acara tersedia setelah serah terima disiapkan tim.</span>`;
+    const info = t ? `<div class="kv">
+        ${t.site_url?`<div><b>URL website</b><span><a href="${esc(t.site_url)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">${esc(t.site_url)}</a></span></div>`:''}
+        ${t.hosting?`<div><b>Platform hosting</b><span>${esc(t.hosting)}</span></div>`:''}
+        ${t.access_info?`<div><b>Akses diserahkan</b><span>${esc(t.access_info)}</span></div>`:''}
+        ${t.guide_info?`<div><b>Panduan</b><span>${esc(t.guide_info)}</span></div>`:''}
+        ${t.gsc_status?`<div><b>Status GSC</b><span>${esc(t.gsc_status)}</span></div>`:''}
+        ${t.handover_date?`<div><b>Serah terima</b><span>${fmtD(t.handover_date)} — revisi gratis s.d. ${fmtD(new Date(new Date(t.handover_date).getTime()+3*864e5))}</span></div>`:''}
+        ${t.warranty_end?`<div><b>Garansi s.d.</b><span>${fmtD(t.warranty_end)}</span></div>`:''}
+        ${t.notes?`<div><b>Catatan tim</b><span>${esc(t.notes)}</span></div>`:''}
+      </div>` : '';
+    return `<div class="card">
+      <div class="oHead">
+        <div><span class="oCode">${esc(o.orderId)}</span> <span style="color:var(--mut);font-size:12.5px">${esc(o.ts)} · ${esc(o.tipe)}</span></div>
+        <div style="display:flex;gap:8px;align-items:center">${badge(o.status)}<b class="disp">${o.tipe==='Rakit'?rp(o.total):'Disepakati'}</b></div>
+      </div>
+      <div class="steps">${idx>-1?steps:'<span class="stp now">Menunggu konfirmasi tim</span>'}</div>
+      ${info}
+      <div style="margin:6px 0 12px">${ck}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${bast}
+        <button class="btn btnG btnSm" data-revfor="${esc(o.orderId)}"><svg class="ico icS"><use href="#i-msg"/></svg>Ajukan Revisi</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderChecklist(list){
+  const groups = {};
+  list.forEach(it => { (groups[it.g] = groups[it.g]||[]).push(it); });
+  const names = {A:'A. Sebelum pengerjaan',B:'B. Saat pengerjaan',C:'C. Pengujian',D:'D. Sebelum serah terima'};
+  return Object.keys(groups).sort().map(g => {
+    const done = groups[g].filter(x=>x.done).length;
+    return `<div class="grp">
+      <div class="grpH" onclick="this.parentElement.classList.toggle('on')"><span>${names[g]||('Grup '+g)}</span><span style="color:var(--mut)">${done}/${groups[g].length}</span></div>
+      <div class="grpB">${groups[g].map(it=>`<div class="ck ${it.done?'done':''}"><svg class="ico"><use href="#i-${it.done?'check':'circle'}"/></svg>${esc(it.label)}</div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+$('#orderWrap').addEventListener('click', e => {
+  const rb = e.target.closest('[data-revfor]');
+  if(rb){ $('#rOrder').value = rb.dataset.revfor; $$('#tabs button').forEach(x=>x.classList.remove('on')); document.querySelector('[data-pt="revisi"]').classList.add('on'); $$('.ppage').forEach(p=>p.classList.remove('on')); $('#pt-revisi').classList.add('on'); return; }
+  const bb = e.target.closest('[data-bast]');
+  if(bb) printBast(bb.dataset.bast);
+});
+
+/* ---------- BAST (Lampiran C) ---------- */
+function printBast(id){
+  const o = state.orders.find(x=>x.orderId===id), t = state.tracks[id];
+  if(!o||!t) return toast('Data pesanan tidak ditemukan.', true);
+  const feats = String(o.ringkasan||'').split(';').filter(Boolean).map(f=>'<li>'+esc(f.trim())+'</li>').join('');
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Berita Acara ${esc(id)}</title>
+  <style>body{font-family:Calibri,Arial,sans-serif;color:#0C1B3A;padding:40px;font-size:13px;line-height:1.5}
+  h1{font-size:17px;text-align:center;margin:0 0 4px}h2{font-size:13px;text-align:center;font-weight:normal;margin:0 0 22px;color:#5A6B8C}
+  table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #9DB4DC;padding:8px 10px;vertical-align:top;text-align:left}
+  td.k{width:34%;background:#F2F6FE;font-weight:bold}.sig{display:flex;gap:40px;margin-top:44px}.sig div{flex:1;text-align:center}
+  ul{margin:4px 0 4px 18px}</style></head><body>
+  <h1>BERITA ACARA SERAH TERIMA</h1><h2>BIKININ WEBSITE — SOP-BW-001 v2.0 Lampiran C</h2>
+  <p>Pada hari ini ${fmtD(t.handover_date||new Date())}, pihak Bikinin Website dan klien menyatakan telah melakukan serah terima hasil pekerjaan dengan rincian berikut:</p>
+  <table>
+   <tr><td class="k">Kode pesanan</td><td>${esc(id)}</td></tr>
+   <tr><td class="k">Nama klien / instansi</td><td>${esc(o.nama)}</td></tr>
+   <tr><td class="k">Nama website</td><td>${esc(t.site_name||'-')}</td></tr>
+   <tr><td class="k">URL website</td><td>${esc(t.site_url||'-')}</td></tr>
+   <tr><td class="k">Platform hosting</td><td>${esc(t.hosting||'-')}</td></tr>
+   <tr><td class="k">Daftar fitur / halaman</td><td><ul>${feats||'<li>-</li>'}</ul></td></tr>
+   <tr><td class="k">Akses yang diserahkan</td><td>${esc(t.access_info||'-')}</td></tr>
+   <tr><td class="k">Panduan / dokumentasi</td><td>${esc(t.guide_info||'-')}</td></tr>
+   <tr><td class="k">Status Google Search Console</td><td>${esc(t.gsc_status||'-')}</td></tr>
+   <tr><td class="k">Catatan keterbatasan</td><td>${esc(t.bast_notes||'URL menggunakan alamat bawaan platform hosting; layanan domain pribadi belum tersedia.')}</td></tr>
+   <tr><td class="k">Tanggal mulai garansi</td><td>${fmtD(t.handover_date)}</td></tr>
+   <tr><td class="k">Akhir masa garansi</td><td>${fmtD(t.warranty_end)}</td></tr>
+  </table>
+  <p>Dengan konfirmasi ini, klien menyatakan telah menerima informasi hasil pekerjaan. Ketentuan revisi dan garansi tetap mengikuti SOP serta kesepakatan pesanan.</p>
+  <div class="sig"><div>Pihak Bikinin Website<br><br><br><br>(____________________)</div><div>Klien<br><br><br><br>${esc(o.nama)}</div></div>
+  </body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(), 400);
+}
+
+/* ---------- brief ---------- */
+function fillSelects(){
+  const opts = state.orders.map(o=>`<option value="${esc(o.orderId)}">${esc(o.orderId)} — ${esc(o.nama)}</option>`).join('');
+  $('#rOrder').innerHTML = opts || '<option value="">Belum ada pesanan</option>';
+  $('#bOrder').innerHTML = '<option value="">Belum ada pesanan / konsultasi awal</option>' + opts;
+}
+$('#bSend').addEventListener('click', async ()=>{
+  const row = { user_id: state.session.user.id, order_id: $('#bOrder').value||null,
+    client_name: $('#bClient').value.trim(), contact_name: $('#bContact').value.trim(),
+    whatsapp: $('#bWa').value.trim(), email: $('#bEmail').value.trim() || state.session.user.email,
+    website_type: $('#bType').value.trim(), purpose: $('#bPurpose').value.trim(),
+    target_audience: $('#bTarget').value.trim(), pages_needed: $('#bPages').value.trim(),
+    features_needed: $('#bFeat').value.trim(), materials: $('#bMat').value.trim(),
+    reference_url: $('#bRef').value.trim(), hosting_choice: $('#bHost').value,
+    gsc_needed: $('#bGsc').value, notes: $('#bNotes').value.trim() };
+  if(!row.client_name) return toast('Nama klien wajib diisi.', true);
+  $('#bSend').disabled = true;
+  const {error} = await sb.from('briefs').insert(row);
+  $('#bSend').disabled = false;
+  if(error) return toast(error.message, true);
+  toast('Brief terkirim. Tim kami akan meninjau.');
+  ['bClient','bContact','bWa','bType','bPurpose','bTarget','bPages','bFeat','bMat','bRef','bNotes'].forEach(i=>$('#'+i).value='');
+  const b = await sb.from('briefs').select('*').eq('user_id', state.session.user.id).order('created_at',{ascending:false});
+  state.briefs = b.data||[]; renderBriefs();
+});
+function renderBriefs(){
+  $('#briefList').innerHTML = state.briefs.length ? state.briefs.map(b=>`
+   <div class="listRow"><div><b>${esc(b.client_name)}</b> · ${esc(b.website_type||'-')} ${b.order_id?`· <span style="color:var(--blue);font-weight:700">${esc(b.order_id)}</span>`:''}
+   <div style="color:var(--mut);font-size:12px">${new Date(b.created_at).toLocaleDateString('id-ID')} · ${(esc(b.purpose||'')).slice(0,90)}</div></div>
+   <div>${badge(b.status)}</div></div>`).join('') : '<div class="empty">Belum ada brief terkirim.</div>';
+}
+
+/* ---------- revisi ---------- */
+$('#rSend').addEventListener('click', async ()=>{
+  const row = { user_id: state.session.user.id, order_id: $('#rOrder').value,
+    page_section: $('#rSection').value.trim(), current_condition: $('#rCurrent').value.trim(),
+    requested_change: $('#rChange').value.trim(), reason: $('#rReason').value.trim(), evidence: $('#rEvidence').value.trim() };
+  if(!row.order_id||!row.page_section||!row.current_condition||!row.requested_change) return toast('Lengkapi bagian wajib.', true);
+  $('#rSend').disabled = true;
+  const {error} = await sb.from('revisions').insert(row);
+  $('#rSend').disabled = false;
+  if(error) return toast(error.message, true);
+  toast('Pengajuan revisi terkirim.');
+  ['rSection','rCurrent','rChange','rReason','rEvidence'].forEach(i=>$('#'+i).value='');
+  const r = await sb.from('revisions').select('*').eq('user_id', state.session.user.id).order('created_at',{ascending:false});
+  state.revs = r.data||[]; renderRevs();
+});
+function renderRevs(){
+  $('#revList').innerHTML = state.revs.length ? state.revs.map(r=>`
+   <div class="listRow"><div><b>${esc(r.order_id)}</b> — ${esc(r.page_section)}
+   <div style="color:var(--mut);font-size:12px">${new Date(r.created_at).toLocaleDateString('id-ID')} · diminta: ${esc(r.requested_change).slice(0,90)}</div>
+   ${r.admin_note?`<div style="font-size:12px;color:var(--blue-d);margin-top:4px">Balasan tim: ${esc(r.admin_note)}</div>`:''}</div>
+   <div>${badge(r.status)}</div></div>`).join('') : '<div class="empty">Belum ada pengajuan revisi.</div>';
+}
+
+boot();
+</script>
+</body>
+</html>
