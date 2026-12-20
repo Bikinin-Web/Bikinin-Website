@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SOP Layanan — Bikinin Website</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F8FF;--ink:#0C1B3A;--mut:#5A6B8C;--line:#DCE6F7;--blue:#1E5EF3;--navy:#0A1E46;--sky:#EAF1FF}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.65}
+button,input{font-family:inherit;font-size:14.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:10px 18px;border-radius:10px;border:none;cursor:pointer}
+.btnP{background:var(--blue);color:#fff}.btnG{border:1.5px solid var(--line);background:#fff}
+.fIn{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;margin-bottom:10px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gateCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px;width:min(380px,100%)}
+.doc{display:none;max-width:860px;margin:0 auto;padding:34px 22px 80px}
+.doc.on{display:block}
+.bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:18px;position:sticky;top:10px;z-index:5}
+h1{font-family:'Sora';font-size:24px;text-align:center}
+.h2sub{text-align:center;color:var(--mut);margin:4px 0 22px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.3px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:700}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;padding:14px 18px;font-family:'Sora';font-weight:700;font-size:14.5px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--blue);font-size:18px}
+details[open] summary::after{content:"–"}
+details[open] summary{border-bottom:1px solid var(--line)}
+.bd{padding:14px 20px 18px}
+.bd p{margin:6px 0}
+.bd ul,.bd ol{margin:6px 0 6px 20px}
+.n{font-weight:800;color:var(--blue-d)}
+@media print{.bar{display:none}details{border:none;margin:0}details .bd{padding:6px 0}summary{font-size:13px}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div class="gateCard">
+ <b style="font-family:Sora;font-size:17px">Dokumen SOP — Bikinin Website</b>
+ <p style="color:var(--mut);font-size:13px;margin:6px 0 16px">Masuk dengan akun Bikinin Website Anda untuk membaca SOP layanan.</p>
+ <input class="fIn" id="gEmail" type="email" placeholder="Email">
+ <input class="fIn" id="gPass" type="password" placeholder="Kata sandi">
+ <button class="btn btnP" id="gGo" style="width:100%;justify-content:center">Masuk</button>
+ <p style="font-size:12px;color:var(--mut);margin-top:10px;text-align:center"><a href="portal.html" style="color:var(--blue)">Kembali ke Portal Klien</a></p>
+</div></div>
+
+<div class="doc" id="doc">
+ <div class="bar">
+  <button class="btn btnG" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);window.print()">Cetak SOP</button>
+  <a class="btn btnG" href="portal.html">Portal Klien</a>
+ </div>
+ <h1>STANDAR OPERASIONAL PROSEDUR<br>LAYANAN PEMBUATAN WEBSITE</h1>
+ <div class="h2sub">BIKININ WEBSITE · SOP-BW-001 · Versi 2.0 · 20 Desember 2026 · Sederhana • Transparan • Fungsional</div>
+ <table><tr><th>Kode dokumen</th><td>SOP-BW-001</td></tr><tr><th>Versi</th><td>2.0 — Pembaruan kondisi operasional</td></tr><tr><th>Status</th><td>Draf operasional untuk ditinjau dan disahkan</td></tr><tr><th>Kontak layanan</th><td>WhatsApp sesuai informasi resmi platform</td></tr></table>
+
+ <details open><summary>BAB I — Ketentuan Umum</summary><div class="bd">
+  <p><span class="n">1.1 Tujuan.</span> SOP menjadi pedoman agar setiap pesanan website ditangani tertib, transparan, konsisten, dan dapat dipertanggungjawabkan, serta acuan komunikasi sejak konsultasi hingga serah terima.</p>
+  <p><span class="n">1.2 Prinsip layanan.</span> Transparan (ruang lingkup, harga, waktu, batas layanan dijelaskan di awal); Sesuai pesanan; Fungsional (sederhana, rapi, mudah digunakan); Proporsional (kompleksitas sesuai nilai pesanan); Komunikatif.</p>
+  <p><span class="n">1.3 Definisi.</span></p>
+  <table><tr><th>Istilah</th><th>Pengertian</th></tr>
+  <tr><td>Klien</td><td>Orang, usaha, organisasi, atau lembaga yang memesan layanan.</td></tr>
+  <tr><td>Penyedia</td><td>Bikinin Website sebagai pihak yang menerima dan mengerjakan pesanan.</td></tr>
+  <tr><td>Brief</td><td>Informasi kebutuhan, tujuan, materi, dan spesifikasi website dari klien.</td></tr>
+  <tr><td>Mode Rakit</td><td>Pemesanan dengan memilih fitur dari katalog dan melihat estimasi total langsung.</td></tr>
+  <tr><td>Mode Cerita</td><td>Pemesanan naratif untuk dianalisis dan ditawarkan harganya.</td></tr>
+  <tr><td>Serah terima</td><td>Penyerahan hasil website dan akses sesuai kesepakatan.</td></tr>
+  <tr><td>Bug</td><td>Kesalahan teknis pada fitur yang disepakati dan telah dikerjakan.</td></tr>
+  <tr><td>Revisi</td><td>Penyesuaian hasil terhadap brief atau kesepakatan awal, bukan penambahan fitur baru.</td></tr></table>
+ </div></details>
+
+ <details><summary>BAB II — Ruang Lingkup dan Jenis Layanan</summary><div class="bd">
+  <p><span class="n">2.1</span> Layanan mencakup pembuatan website sederhana hingga menengah berdasarkan kebutuhan klien, melalui katalog fitur maupun konsultasi langsung.</p>
+  <p><span class="n">2.2 Platform publikasi:</span> GitHub Pages, Netlify, atau Google Sites. Alamat yang diserahkan menggunakan URL bawaan platform, misalnya namawebsite.github.io, namawebsite.netlify.app, atau alamat Google Sites.</p>
+  <p><span class="n">2.3 Ketentuan domain.</span> Pada kondisi operasional saat ini penyedia belum menyediakan layanan pembelian, penyewaan, pendaftaran, maupun pengelolaan domain pribadi, dan tidak boleh menjanjikan domain khusus seperti .com atau .my.id sebagai layanan aktif. Bila kelak tersedia, ketentuannya ditambahkan melalui revisi SOP dan penawaran resmi.</p>
+  <p><span class="n">2.4 Infrastruktur internal.</span> Google Spreadsheet sebagai database operasional dan pencatatan pesanan; Google Drive sebagai penyimpanan file, dokumentasi, dan arsip; Supabase tercatat sebagai layanan yang digunakan/tersedia dan penggunaannya pada proyek klien harus dijelaskan khusus dalam spesifikasi atau penawaran.</p>
+  <p><span class="n">2.5 Layanan Google Search Console.</span> Penyedia dapat membantu mendaftarkan URL website ke GSC jenis properti URL prefix sepanjang metode verifikasi dapat dipenuhi, meliputi: pendaftaran URL, bantuan verifikasi kepemilikan, pengiriman sitemap.xml bila tersedia, pengajuan permintaan pengindeksan halaman relevan, dan pemeriksaan status pengindeksan. Pendaftaran, pengiriman sitemap, dan permintaan pengindeksan tidak menjamin halaman pasti masuk indeks, langsung muncul di hasil pencarian, muncul pada kata kunci tertentu, atau memperoleh peringkat tertentu; keputusan sepenuhnya berada pada sistem Google.</p>
+  <p><span class="n">2.6 Hak dasar klien:</span> website sesuai spesifikasi yang disetujui; URL publik setelah publikasi berhasil; tampilan responsif sesuai ruang lingkup; pengujian fungsi utama sebelum serah terima; panduan penggunaan dasar dan daftar fitur yang diselesaikan; informasi tertulis mengenai revisi, garansi, dan batas layanan.</p>
+  <p>Fasilitas berikut hanya diberikan bila dicantumkan dalam pesanan atau disepakati tertulis: dashboard admin, login pengguna, database, pengelolaan konten; formulir online, upload file, integrasi WhatsApp atau Google Sheets; SEO dasar dan bantuan GSC; penyerahan source code, pelatihan admin, dokumentasi teknis khusus; fitur lain pada katalog atau penawaran.</p>
+ </div></details>
+
+ <details><summary>BAB III — Ketentuan Pemesanan dan Konsultasi</summary><div class="bd">
+  <p><span class="n">3.1</span> Pemesanan melalui kanal resmi, terutama WhatsApp atau formulir pemesanan pada website platform.</p>
+  <p><span class="n">3.2 Mode Rakit:</span> klien memilih kategori dan fitur; membaca deskripsi, harga, dan batasan; dapat menambah catatan; sistem menampilkan total; daftar fitur dan harga yang dikirim menjadi dasar pesanan, perubahan setelah pengiriman harus disetujui kedua pihak.</p>
+  <p><span class="n">3.3 Mode Cerita:</span> klien menjelaskan tujuan, jenis usaha, pengguna sasaran, fitur harapan; penyedia meninjau dan meminta informasi tambahan; penyedia menyusun ruang lingkup, estimasi waktu, dan penawaran; pengerjaan dimulai setelah penawaran disetujui dan ketentuan pembayaran dipenuhi.</p>
+  <p><span class="n">3.4 Informasi minimum:</span> nama klien/instansi, kontak aktif, tujuan website, jenis website, daftar halaman/fitur, materi tersedia, referensi desain bila ada, platform publikasi rencana, target waktu.</p>
+  <p><span class="n">3.5 Konfirmasi.</span> Target konfirmasi maksimal 1 x 24 jam kerja setelah informasi lengkap diterima. Jam layanan WhatsApp Senin sampai Sabtu pukul 09.00–17.00 WIB dengan target balasan kurang dari 2 jam pada jam layanan; target merupakan standar layanan dan dapat dipengaruhi antrean atau gangguan teknis.</p>
+ </div></details>
+
+ <details><summary>BAB IV — Penawaran Harga dan Pembayaran</summary><div class="bd">
+  <p><span class="n">4.1</span> Penawaran memuat sekurang-kurangnya nama pekerjaan, fitur/halaman termasuk, platform publikasi, URL bawaan yang direncanakan, biaya, estimasi waktu, ketentuan revisi, dan ketentuan garansi. Pekerjaan di luar ruang lingkup awal dapat dikenakan biaya tambahan setelah disetujui klien.</p>
+  <p><span class="n">4.2</span> Harga katalog mengikuti variasi yang ditetapkan; komponen premium dapat berbeda. Harga berlaku adalah harga saat pesanan dikonfirmasi atau pada penawaran tertulis yang disetujui.</p>
+  <p><span class="n">4.3 Ketentuan pembayaran.</span></p>
+  <table><tr><th>Nilai pesanan</th><th>Ketentuan</th></tr>
+  <tr><td>Sampai dengan Rp50.000</td><td>Dibayar penuh di muka.</td></tr>
+  <tr><td>Di atas Rp50.000</td><td>DP 50% sebelum pengerjaan; pelunasan sebelum link website diserahkan.</td></tr></table>
+  <p>Metode transfer atau QRIS sesuai informasi pembayaran resmi; bukti pembayaran dikirim untuk verifikasi.</p>
+  <p><span class="n">4.4</span> Penambahan fitur, perubahan besar desain/struktur, atau permintaan baru setelah persetujuan awal merupakan pekerjaan tambahan; biaya dan dampak waktu wajib disampaikan sebelum dilanjutkan.</p>
+ </div></details>
+
+ <details><summary>BAB V — Pengumpulan Materi dan Persiapan</summary><div class="bd">
+  <p><span class="n">5.1</span> Klien menyediakan materi: nama usaha, logo, foto, teks, informasi kontak, daftar produk/layanan, alamat, tautan media sosial, dan materi lain sesuai jenis website.</p>
+  <p><span class="n">5.2</span> Klien menyatakan memiliki hak atau izin penggunaan materi; penyedia dapat menolak materi yang diduga melanggar hak cipta, hukum, atau ketentuan platform.</p>
+  <p><span class="n">5.3</span> Bila materi atau akses belum diberikan, jadwal dapat ditunda; penyedia memberi tahu materi yang masih kurang.</p>
+  <p><span class="n">5.4</span> Sebelum pengerjaan, kedua pihak memastikan kesesuaian brief, daftar fitur, materi, dan hasil yang diharapkan; persetujuan dapat dibuktikan melalui pesan tertulis, formulir, atau dokumen penawaran.</p>
+ </div></details>
+
+ <details><summary>BAB VI — Proses Pengerjaan Website</summary><div class="bd">
+  <p><span class="n">6.1 Tahapan:</span> analisis kebutuhan dan kelengkapan materi; penyusunan struktur halaman dan alur fitur; pembuatan tampilan dan implementasi fitur; integrasi layanan pihak ketiga bila termasuk; pemeriksaan internal dan perbaikan; publikasi pada platform yang disepakati; pengujian akhir dan persiapan serah terima.</p>
+  <p><span class="n">6.2</span> Target pengerjaan 1 sampai 5 hari kerja, dihitung setelah pembayaran awal terverifikasi dan materi/akses cukup. Kompleksitas, menunggu pihak ketiga, atau perubahan ruang lingkup dapat menambah waktu; perubahan jadwal dikomunikasikan.</p>
+  <p><span class="n">6.3</span> Bila website bergantung layanan eksternal, penyedia menjelaskan ketergantungan dan batas kendali; gangguan, perubahan kebijakan, pembatasan kuota, atau penghentian layanan pihak ketiga berada di luar kendali langsung penyedia.</p>
+  <p><span class="n">6.4</span> Bila memungkinkan akun hosting dibuat atas nama atau email klien; bila melalui akun penyedia, bentuk akses, kepemilikan, dan kemungkinan pemindahan proyek dijelaskan sebelum pekerjaan dimulai.</p>
+ </div></details>
+
+ <details><summary>BAB VII — Pengujian dan Pengendalian Mutu</summary><div class="bd">
+  <p><span class="n">7.1 Pemeriksaan minimum:</span> halaman utama terbuka melalui URL publik; tampilan diperiksa pada desktop dan ponsel; tautan navigasi dan tombol utama berfungsi; formulir/fitur interaktif diuji bila termasuk pesanan; teks, gambar, dan informasi kontak diperiksa berdasarkan materi; tidak ada kesalahan tampilan atau fungsi utama yang diketahui saat pemeriksaan.</p>
+  <p><span class="n">7.2</span> Pengujian dilakukan pada fitur dan perangkat yang wajar; tidak menjamin kompatibilitas sempurna pada seluruh perangkat, browser, jaringan, atau layanan pihak ketiga.</p>
+  <p><span class="n">7.3</span> Sebelum serah terima, penyedia mengisi checklist pengerjaan dan mencatat kekurangan yang perlu diselesaikan atau diinformasikan kepada klien.</p>
+ </div></details>
+
+ <details><summary>BAB VIII — Revisi</summary><div class="bd">
+  <p><span class="n">8.1</span> Klien memperoleh 1 kali revisi gratis dalam 3 hari setelah serah terima.</p>
+  <p><span class="n">8.2</span> Revisi gratis untuk penyesuaian ringan terhadap hasil yang belum sesuai brief, misalnya koreksi teks, penggantian gambar yang disediakan klien, atau penyesuaian kecil tampilan.</p>
+  <p><span class="n">8.3 Bukan termasuk revisi gratis:</span> penambahan halaman/fitur baru di luar pesanan; perubahan konsep, struktur, atau desain menyeluruh setelah disetujui; penggantian seluruh materi karena perubahan keputusan klien; pekerjaan akibat perubahan layanan pihak ketiga setelah serah terima. Permintaan di luar ruang lingkup dapat ditawarkan sebagai pekerjaan tambahan dengan biaya dan waktu disampaikan terlebih dahulu.</p>
+  <p><span class="n">8.4</span> Revisi diajukan terstruktur melalui WhatsApp atau formulir revisi, menyebutkan halaman/bagian, kondisi saat ini, dan perubahan yang diinginkan.</p>
+ </div></details>
+
+ <details><summary>BAB IX — Serah Terima</summary><div class="bd">
+  <p><span class="n">9.1</span> Serah terima dilakukan setelah pekerjaan utama selesai, pengujian dilaksanakan, dan kewajiban pembayaran dipenuhi.</p>
+  <p><span class="n">9.2 Yang diserahkan:</span> URL publik; daftar fitur/halaman selesai; akses pengelolaan yang termasuk pesanan; panduan singkat bila diperlukan; informasi hasil pengujian; informasi masa revisi, garansi, dan keterbatasan hosting; source code atau berkas proyek hanya bila termasuk kesepakatan.</p>
+  <p><span class="n">9.3</span> URL yang diberikan adalah alamat bawaan platform hosting, bukan domain pribadi klien; bila klien menghendaki domain sendiri, klien mengurusnya melalui penyedia domain lain di luar layanan aktif.</p>
+  <p><span class="n">9.4</span> Bila layanan GSC termasuk pesanan, penyedia membantu pendaftaran dan pengajuan pengindeksan; klien menyediakan akses atau menyelesaikan langkah verifikasi; penyedia menyerahkan informasi properti dan status proses tanpa menjanjikan hasil pengindeksan atau peringkat.</p>
+  <p><span class="n">9.5</span> Serah terima dicatat menggunakan berita acara atau konfirmasi tertulis melalui kanal yang disepakati.</p>
+ </div></details>
+
+ <details><summary>BAB X — Garansi dan Pemeliharaan</summary><div class="bd">
+  <p><span class="n">10.1</span> Garansi perbaikan bug berlaku 7 hari setelah serah terima, mencakup kesalahan teknis pada fitur termasuk pesanan yang terbukti tidak bekerja sesuai kesepakatan.</p>
+  <p><span class="n">10.2 Pengecualian:</span> perubahan oleh klien atau pihak lain setelah serah terima; gangguan hosting, jaringan, akun, kuota, atau layanan pihak ketiga; permintaan fitur baru atau perubahan spesifikasi; kerusakan akibat penyalahgunaan, akses tidak sah, atau perubahan konfigurasi di luar kendali penyedia.</p>
+  <p><span class="n">10.3</span> Pemeliharaan berkala, pembaruan konten, backup rutin, pemantauan, dan dukungan setelah masa garansi bukan layanan otomatis; hanya diberikan bila tercantum dalam pesanan atau disepakati terpisah.</p>
+ </div></details>
+
+ <details><summary>BAB XI — Pembatalan dan Pengembalian Dana</summary><div class="bd">
+  <table><tr><th>Kondisi pembatalan</th><th>Ketentuan</th></tr>
+  <tr><td>Sebelum pengerjaan dimulai</td><td>Pengembalian dana 100%.</td></tr>
+  <tr><td>Setelah pengerjaan berjalan</td><td>DP yang telah dibayarkan tidak dapat dikembalikan.</td></tr>
+  <tr><td>Setelah serah terima</td><td>Tidak ada pengembalian dana; ketentuan garansi tetap berlaku.</td></tr></table>
+  <p>Penyedia menjelaskan status pekerjaan dan perhitungan kewajiban secara wajar; ketentuan khusus dapat disepakati tertulis bila ada keadaan yang tidak tercakup.</p>
+ </div></details>
+
+ <details><summary>BAB XII — Pengelolaan Data dan Keamanan</summary><div class="bd">
+  <p><span class="n">12.1</span> Data pesanan dan administrasi dicatat pada Google Spreadsheet; berkas, materi, dokumentasi, dan arsip disimpan pada Google Drive sesuai kebutuhan.</p>
+  <p><span class="n">12.2</span> Akses hanya kepada pihak yang memerlukan; kredensial, kata sandi, token, dan kunci rahasia tidak dicantumkan di dokumen publik atau dibagikan lewat kanal tidak aman; penyedia tidak meminta kata sandi pribadi klien bila akses dapat diberikan melalui undangan atau berbagi akses resmi; akses sementara dicabut setelah pekerjaan selesai.</p>
+  <p><span class="n">12.3</span> Data klien digunakan sebatas komunikasi, administrasi, pengerjaan, dukungan, dan pengarsipan; tidak untuk tujuan lain tanpa dasar atau persetujuan.</p>
+  <p><span class="n">12.4</span> Arsip Drive bukan jaminan backup otomatis tanpa batas; backup rutin hanya berlaku bila termasuk layanan yang disepakati.</p>
+  <p><span class="n">12.5</span> Klien bertanggung jawab menjaga akun, email, dan akses di bawah kendalinya serta menyimpan salinan materi penting.</p>
+ </div></details>
+
+ <details><summary>BAB XIII — Pengarsipan dan Penanganan Komplain</summary><div class="bd">
+  <p><span class="n">13.1</span> Setiap pesanan memiliki catatan administrasi memuat kode pesanan, identitas klien, ruang lingkup, nilai transaksi, status pekerjaan, URL hasil, dan tanggal serah terima; arsip digital disimpan dalam folder proyek.</p>
+  <p><span class="n">13.2</span> Format kode pesanan BW-YYMMDD-XXX, contoh BW-261220-001.</p>
+  <p><span class="n">13.3</span> Status pesanan: Baru, Dihubungi, Dikerjakan, Revisi, Selesai, Dibatalkan.</p>
+  <p><span class="n">13.4 Penanganan komplain:</span> menerima dengan sopan dan tidak defensif; mencatat kode pesanan, masalah, waktu, dan bukti; memeriksa apakah termasuk ruang lingkup, revisi, atau garansi; menyampaikan hasil pemeriksaan dan langkah penyelesaian; mendokumentasikan penyelesaian atau kesepakatan akhir.</p>
+ </div></details>
+
+ <details><summary>BAB XIV — Penutup</summary><div class="bd">
+  <p>SOP ini menjadi pedoman operasional dan perlu ditinjau apabila terjadi perubahan layanan, harga, platform hosting, sistem penyimpanan, ketentuan pembayaran, atau kebijakan pihak ketiga. Ketentuan yang belum final harus dijelaskan dalam penawaran atau kesepakatan tertulis sebelum pesanan dikerjakan. Dokumen berstatus draf operasional sampai diperiksa dan disahkan pihak berwenang di Bikinin Website.</p>
+  <p style="margin-top:10px">Lampiran resmi: <b>A</b> Formulir Brief/Pemesanan, <b>B</b> Checklist Pengerjaan dan QC, <b>C</b> Berita Acara Serah Terima, <b>D</b> Formulir Pengajuan Revisi — seluruhnya tersedia secara interaktif di <a href="portal.html" style="color:var(--blue);font-weight:700">Portal Klien</a> dan Panel Admin.</p>
+ </div></details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CONFIG = {
+  SUPABASE_URL: "https://weuvfjcafpvzwmseywmp.supabase.co",   // ganti
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndldXZmamNhZnB2endtc2V5d21wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MTgyOTMsImV4cCI6MjExMzI5NDI5M30.4om_EGau4lpLa49FXBlljEJykCMyKmerPtBDKk_uGxg"               // ganti
+};
+const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+async function boot(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(session){ open(); return; }
+}
+function open(){ document.getElementById('gate').style.display='none'; document.getElementById('doc').classList.add('on'); }
+document.getElementById('gGo').addEventListener('click', async ()=>{
+  const email = document.getElementById('gEmail').value.trim(), pass = document.getElementById('gPass').value;
+  const {error} = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error){ alert(error.message); return; }
+  open();
+});
+boot();
+</script>
+</body>
+</html>
